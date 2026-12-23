@@ -15,7 +15,7 @@
 
 ### 使うもの
 - backend: pytest、Ruff（リンター・フォーマッター）、mypy（型チェック）
-- frontend: Vitest
+- frontend: `flutter test`、`flutter analyze`（`3techstack.md` がFlutter）
 - 実行は `run-alltests` スキル。コミット前に全件通すこと
 
 ### テストの種類
@@ -44,7 +44,7 @@
 1. ドメインの規則（24時間判定、自己フォロー禁止など）の単体テスト → 実装
 2. DB操作の単体テスト → 実装
 3. APIの結合テスト → エンドポイント実装
-4. frontend の画面（Vitest）
+4. frontend の画面（`flutter test`）
 
 理由: 規則を最初に固定すると、API・画面の実装がその規則に依存でき、下の層から壊れにくくなる。
 
