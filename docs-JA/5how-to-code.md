@@ -36,7 +36,7 @@
 | 4 | 写真 | 画像をアップロードして投稿に添付できる / 形式・サイズ違反は拒否 |
 | 5 | フォロー | フォローできる / 二重フォローは冪等 / 自分自身は拒否 / 解除できる |
 | 6 | スレッド | `parent_id` 指定で返信できる / 存在しない親は404 / 返信一覧が取れる |
-| 7 | リアクション | 付けられる / 同じ投稿に2つ目は不可（上書きか拒否かを決める）/ 外せる |
+| 7 | リアクション | 付けられる / 同じ投稿に2回付けても1つのまま（冪等）/ 外せる |
 | 8 | タイムライン | フォロー中の投稿のみ / 返信は出ない / カーソルで続きが取れる |
 | 9 | DM | 送信できる / 会話一覧が取れる / 当事者以外は閲覧不可 / 24時間超は削除不可 |
 
@@ -47,6 +47,42 @@
 4. frontend の画面（`flutter test`）
 
 理由: 規則を最初に固定すると、API・画面の実装がその規則に依存でき、下の層から壊れにくくなる。
+
+## 実装する単位
+名前は `4detail-design.md` のクラス名。各機能で Red → Green → Refactor を回す。
+
+### backend
+| 順 | 機能 | 実装する単位 |
+|---|---|---|
+| 0 | 土台 | `config.py`、DomainError、DB接続とテスト用DBの初期化 |
+| 1 | 認証 | GoogleTokenVerifier（偽物で試験）→ JwtIssuer → AuthService |
+| 2 | ユーザー | UserRepository → UserService |
+| 3 | 投稿 | DeletionPolicy → PostRepository → PostService |
+| 4 | 写真 | PhotoRules → PhotoStorage → PhotoService |
+| 5 | フォロー | FollowPolicy → FollowService |
+| 6 | スレッド | PostService の parent_id、list_replies |
+| 7 | リアクション | ReactionService |
+| 8 | タイムライン | TimelineService |
+| 9 | DM | DeletionPolicy を再利用 → MessageService |
+
+- 土台を0番に置く理由: 以降の全機能が使うため
+- 認証を最初に置く理由: 他の全APIが要認証のため（`1requirements.md` の優先度1）
+- 各機能で依存ルールの検査テストが通ることを確認してから次へ進む
+
+### frontend
+backend の該当APIが結合テストを通ってから作る（理由: 画面はAPIの型に依存するため）。
+
+| 順 | 機能 | 実装する単位 |
+|---|---|---|
+| 0 | 土台 | config、AppError、ApiClient、TokenStorage、TokenRefresher |
+| 1 | 認証 | AuthRepository → ログイン画面（401時のログイン画面への遷移を含む） |
+| 2 | ユーザー | UserRepository → プロフィール・設定画面 |
+| 3 | 投稿・写真 | PostRepository → 投稿作成画面 |
+| 4 | フォロー | FollowRepository → フォロー・フォロワー一覧 |
+| 5 | スレッド・リアクション・タイムライン | 投稿詳細、タイムライン画面（カーソルで続きを取得） |
+| 6 | DM | MessageRepository → DM一覧・会話画面 |
+
+- 各機能で、リポジトリ（偽物のApiClientで単体テスト）→ Notifier → 画面 の順に進める
 
 ## テストを書くときの規約
 - テスト名は期待する振る舞いで付ける。例: `test_delete_post_rejects_after_24_hours`
@@ -63,7 +99,7 @@
 - 新規・変更のコードにテストがある
 - 秘密情報が含まれていない（`2system-design.md` の「githubに上げるの禁止のもの」）
 
-## 未定
-- E2Eを入れるか
-- リアクションを2回付けたときの動作（上書き or 拒否）
-- カバレッジの目標値
+## 決定
+- E2E: 入れない（上の「テストの種類」）
+- リアクションを2回付けたとき: 何もしない（冪等。`2system-design.md`）
+- カバレッジ: backend は80%、frontend は実測してから決める（`2system-design.md` のCI節）

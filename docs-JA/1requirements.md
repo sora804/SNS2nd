@@ -81,7 +81,7 @@
 
 ### 写真
 - 保存先: Dockerボリューム（`2system-design.md`）
-- サイズ上限・形式は未定
+- 形式: JPEG・PNG、サイズ上限: 5MB（暫定。`2system-design.md` の「写真の上限」）
 
 ### 対応端末
 iOS, android

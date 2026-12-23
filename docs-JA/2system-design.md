@@ -4,9 +4,9 @@
 - スレッド: 他ユーザーの投稿に対する投稿(投稿の親子関係)
 - フォロー: ユーザー間の関係(フォローする側・される側)
 - リアクション: 投稿に対する反応
-- メッセージ(DM): ユーザー間。投稿から24時間以内のみ削除可。承認制かは未定
-- 通知: 未定
-- 安全(ブロック・通報): 未定
+- メッセージ(DM): ユーザー間。投稿から24時間以内のみ削除可。承認制はなし
+- 通知: 対象外
+- 安全(ブロック・通報): 対象外
 
 ## スコープ
 - 対象: ユーザー、投稿、スレッド、フォロー、リアクション、メッセージ
@@ -120,7 +120,7 @@ messagesから、自分が送信者か受信者のものを取得
 ↓
 投稿者が本人か確認（違えば403）
 ↓
-`created_at` から24時間以内か確認（超過なら409か422。24時間は定数）
+`created_at` から24時間以内か確認（超過なら409。24時間は定数）
 ↓
 `deleted_at` に現在時刻を記録して終了
 
@@ -134,7 +134,7 @@ followsに登録。既にあれば何もしない（冪等）
 #### リアクション `PUT /posts/{id}/reaction`
 投稿が存在するか確認（なければ404）
 ↓
-reactionsに登録。同じ `(user_id, post_id)` が既にあれば、上書きか拒否（未定）
+reactionsに登録。同じ `(user_id, post_id)` が既にあれば何もしない（決定。理由: 種類が1つだけなので上書きしても結果が同じで、`PUT` の冪等性に合う）
 
 #### DM送信 `POST /conversations/{id}/messages`
 宛先ユーザーが存在するか確認（なければ404）
@@ -156,7 +156,8 @@ messagesに登録して、作成したメッセージを返す
 - JWTなし・不正・期限切れ: 401（`POST /auth/google` と `POST /auth/refresh` 以外すべて）
 - 権限なし（他人の投稿の削除など）: 403
 - 対象が存在しない（削除済みを含む）: 404
-- 24時間超過の削除: 409か422（`## 未定（後で書く）` のエラーコードと同時に決める）
+- 24時間超過の削除: 409（決定。「API設計」の「エラーコード」参照）
+- 入力の不正（本文が空、写真の形式違反など）: 422
 
 ### 未決
 - 写真の保存先: Dockerボリューム（決定）。DBにはパスだけ入れる。保存・取得は `infra` の1ファイルに閉じ込める（理由: あとでMinIOやS3に替えても `domain` を変えずに済む）
@@ -231,10 +232,10 @@ todos：ノートに書いて考える
 |---|---|---|
 | user_id | UUID | FK users.id |
 | post_id | UUID | FK posts.id |
-| kind | 文字列 | NOT NULL。種類は未定（いいねのみなら固定値） |
 | created_at | 日時 | NOT NULL |
 
 - PK: `(user_id, post_id)`（理由: 1人1投稿に1つ）
+- 種類（kind）の列は持たない。リアクションは「いいね」のみ（決定。理由: 要件は「付ける、外す」だけで、種類の指定がない。必要になったら列を足す）
 
 #### messages
 | カラム | 型 | 制約・備考 |
@@ -255,10 +256,9 @@ todos：ノートに書いて考える
 - users N — N posts（reactions）
 - posts 1 — N posts（parent_id）
 
-#### 未定
-- ユーザー設定の項目（`settings` を別テーブルにするか、users に列を足すか）
-- リアクションの種類
-- DB製品（`3techstack.md` で決める）
+#### 決定
+- ユーザー設定: 別テーブルは作らず、必要になった項目を users に列として足す。今は `display_name`・`bio`・`avatar_photo_id` のみ（理由: 要件に具体的な設定項目がなく、項目が少ないうちは別テーブルが過剰）
+- DB製品: PostgreSQL（`3techstack.md`）
 
 
 ## 非同期処理
@@ -289,9 +289,10 @@ compose.yaml
 - 本番用とは別のDBを作る（例: `sns_test`）。理由: テストが本番のデータを壊さないため
 - DB名・ユーザー・パスワードは `.env` に書く（直書き禁止、`.gitignore` で除外）
 
-### 未決
-- 開発時にアプリから backend へつなぐ方法（エミュレータ用のホスト名など）
-- HTTPS化の方法（ローカル開発では HTTP でよいか）
+### 決定
+- 開発時の接続: 接続先URLを `--dart-define` で渡す。Androidエミュレータは `http://10.0.2.2:<port>`、iOSシミュレータは `http://localhost:<port>`（理由: Androidエミュレータでは `localhost` が端末自身を指し、`10.0.2.2` がPCを指すため）。実機はPCのIPアドレス
+- HTTPS化: ローカル開発はHTTPでよい。HTTPSは本番用で、ポートフォリオでは本番運用しないため対象外（理由: 非機能要件の「可用性」と同じ。通信はHTTPSのみ、とした要件は、公開する場合の条件として残す）
+- 注意: iOS・Androidとも、HTTP通信は標準で制限される。開発ビルドだけ許可する設定が要る（導入時に最新の手順を確認する）
 
 ## CI
 
@@ -449,10 +450,147 @@ GitHub Actions で実行する。`3techstack.md` の構成（backend: Python+Pos
 | POST | /conversations/{user_id}/messages | 送信 |
 | DELETE | /messages/{message_id} | 削除（送信者のみ、送信から24時間以内） |
 
+## エラーコード（決定）
+| ステータス | 意味 | `error.code` |
+|---|---|---|
+| 401 | 未ログイン・トークン不正・期限切れ | `unauthorized` |
+| 403 | 権限なし（他人の投稿・DMの削除など） | `forbidden` |
+| 404 | 存在しない（削除済みを含む） | `not_found` |
+| 409 | 24時間を過ぎた削除 | `deletion_expired` |
+| 422 | 入力の不正（本文が空、自分をフォロー、写真の形式・サイズ違反） | `invalid_input` |
+
+- 24時間超過は409にする。理由: リクエストの書き方は正しく、投稿の状態（経過時間）のせいで拒否されるため。422は入力そのものの誤りに限る
+- エラー本文は全APIで共通: `{"error": {"code": "...", "message": "..."}}`。理由: アプリが `code` で分岐でき、`message` は表示用に分けられる
+- `domain` の例外（NotFound / Forbidden / Expired / Invalid）と1対1で対応する（`4detail-design.md`）
+
+## リクエスト/レスポンスの型（決定）
+共通: IDはUUID文字列、日時はUTCのISO 8601文字列（理由: 端末のタイムゾーンに依存させない）。項目名は snake_case。`?` は省略可。
+
+| 名前 | 項目 |
+|---|---|
+| TokenPair | `access_token`, `refresh_token` |
+| User | `id`, `display_name`, `bio?`, `avatar_photo_id?`, `created_at` |
+| Post | `id`, `author: User`, `body`, `photo_id?`, `parent_id?`, `reaction_count`, `my_reaction: bool`, `created_at` |
+| Message | `id`, `sender_id`, `recipient_id`, `body`, `created_at` |
+| Conversation | `peer: User`, `last_message: Message` |
+| Page\<T\> | `items: T[]`, `next_cursor?`（`null`なら最後） |
+
+| API | リクエスト | レスポンス |
+|---|---|---|
+| POST /auth/google | `id_token` | TokenPair |
+| POST /auth/refresh | `refresh_token` | TokenPair |
+| POST /auth/logout | `refresh_token` | 204 |
+| PATCH /users/me | `display_name?`, `bio?`, `avatar_photo_id?` | User |
+| POST /photos | multipart の `file` | `photo_id` |
+| POST /posts | `body`, `photo_id?`, `parent_id?` | Post |
+| PUT /posts/{id}/reaction | なし | 204 |
+| POST /conversations/{user_id}/messages | `body` | Message |
+| GET（一覧） | `?cursor=&limit=` | Page\<…\> |
+| DELETE・PUT（フォロー） | なし | 204 |
+
+- 削除済みの投稿・メッセージは返さない（404）
+- `my_reaction` を含める理由: アプリがタイムライン表示だけでリアクション済みか判定でき、追加のAPI呼び出しが要らない
+- `limit` の上限は20（定数。「性能」の要件）。超えた値は20として扱う
+
+## 写真の上限（暫定）
+- 形式: JPEG、PNG（理由: 端末のカメラ・ギャラリーで一般的で、検証が簡単）
+- サイズ: 5MBまで。定数にする（`config.py`）。超過は422
+- 検証は拡張子ではなく中身（先頭のバイト列）で行う（理由: 拡張子は偽装できる）
+- 1投稿に1枚（テーブル設計に合わせる）
+
 ## 未定（後で書く）
-- リクエスト/レスポンスの型
-- エラーコード（未ログイン401、権限なし403、存在なし404、24時間超過 409 or 422）
-- 写真の上限（サイズ・形式）
+- リアクションの種類（テーブル節の「未定」と同じ）。決まるまで `reaction` は種類なし（いいねのみ）とする
+
+# Flutter（frontend）設計（暫定）
+方針: アプリは表示と入力だけを担当し、権限・24時間などの規則はAPIで判定する（理由: アプリ側の判定は改ざんされうる。上の「データの流れ」）。
+ライブラリは候補。導入時に最新の対応状況を確認する。
+
+## 画面と遷移
+| 画面 | 使うAPI | 遷移先 |
+|---|---|---|
+| ログイン | POST /auth/google | タイムライン |
+| タイムライン | GET /timeline、PUT/DELETE reaction | 投稿詳細、投稿作成、プロフィール |
+| 投稿作成（返信も同じ画面） | POST /photos、POST /posts | 戻る |
+| 投稿詳細（スレッド） | GET /posts/{id}、GET replies、DELETE | 投稿作成（返信）、プロフィール |
+| プロフィール | GET /users/{id}、/users/{id}/posts、フォロー系 | フォロー一覧、DM、設定（自分のみ） |
+| フォロー中・フォロワー一覧 | GET following / followers | プロフィール |
+| 設定 | GET/PATCH /users/me、POST /auth/logout | ログイン（ログアウト時） |
+| DM一覧 | GET /conversations | DM（会話） |
+| DM（会話） | GET/POST messages、DELETE message | なし |
+
+- 下部タブは「タイムライン・DM一覧・プロフィール（自分）」の3つ（理由: 優先度の高い機能にすぐ行けるようにする）
+- 検索ページは対象外（スコープ）。未ログイン時はログイン画面のみ表示（閲覧はログイン済みのみ）
+
+## ディレクトリ構成
+```
+frontend/lib/
+  core/          # APIクライアント、トークン保存、エラー型、定数（24時間などはAPIの値を表示に使うだけ）
+  features/
+    auth/ users/ posts/ follows/ messages/
+      data/          # APIクライアント呼び出し、リポジトリの実装、レスポンスの型変換
+      domain/        # 画面で使うモデル、リポジトリのインターフェース
+      presentation/  # 画面、ウィジェット、状態管理（Notifier）
+  app.dart       # ルーティング、起動時の依存の組み立て
+  main.dart      # 起動のみ
+frontend/test/   # lib と同じ構成で配置
+```
+- 理由: 機能単位で分けると、backend の機能（認証→ユーザー→投稿…）と同じ順で作れ、変更が1機能に閉じる
+- 写真・リアクション・スレッドは `posts/` に含める（APIの区切りが `/posts` 配下のため）
+
+## 依存ルール
+```
+presentation → domain ← data
+```
+- 画面（presentation）はAPIクライアントを直接呼ばず、`domain` のリポジトリ経由で使う
+- `data` が `domain` のインターフェースを実装し、`app.dart` で組み立てる
+- 理由: テストでAPIを偽物に置き換えられる。backend の依存ルールと向きを揃え、同じ考え方で読める
+
+## 状態管理
+- Riverpod（候補）。画面ごとに Notifier を1つ持つ
+- 理由: 依存の差し替えがテストで簡単。コード生成（メタプログラミング）は使わない（CLAUDE.md。使う場合は要相談）
+- 一覧（タイムライン・返信・DM）は、`next_cursor` を持ち、末尾までスクロールしたら続きを取得（API設計のカーソル式に合わせる）
+- 画面の状態は「読み込み中・成功・失敗」の3つで表す
+
+## 認証とトークン
+- Googleログイン: `google_sign_in`（候補）でID Tokenを取得し、`POST /auth/google` に送る
+- 保存: JWTとリフレッシュトークンは `flutter_secure_storage`（候補）に置く。理由: 端末の安全な領域に保存でき、平文のファイルや SharedPreferences より漏れにくい
+- 付与: APIクライアントの共通処理で `Authorization: Bearer` を付ける（各画面に書かない）
+- 401を受けたら、リフレッシュトークンで `POST /auth/refresh` を1回だけ実行し、元のリクエストをやり直す
+- 更新も401なら、トークンを消してログイン画面へ戻す
+- 同時に複数の401が来ても、更新は1回にまとめる（理由: 更新のたびにリフレッシュトークンが入れ替わり、古いものは無効になる。上の「JWTのリフレッシュ」）
+
+## エラー表示
+| API | アプリの動作 |
+|---|---|
+| 401（更新も失敗） | ログイン画面へ |
+| 403 | 「権限がありません」と表示 |
+| 404 | 「見つかりません」と表示し、一覧から除く |
+| 409 | 「削除できる時間を過ぎています」と表示（削除ボタンは非表示にしつつ、APIの結果を正とする） |
+| 422 | `error.message` を入力欄の近くに表示 |
+| 通信エラー | 再試行ボタンを表示 |
+
+- 削除ボタンの表示判定は、見た目のためだけに `created_at` を使う。拒否はAPIが行う
+
+## 接続先と設定
+- APIの接続先URLは、ビルド時の設定（`--dart-define` など）で渡す。コードに直書きしない（「ハードコード禁止なもの」）
+- Googleのクライアントシークレットはアプリに持たせない（理由: アプリに入れると取り出せる。ID Tokenの検証はAPI側）
+- 開発時のエミュレータ→backend の接続は、上の「決定」（コンテナ節）を参照
+
+## テスト
+| 種類 | 対象 | 方法 |
+|---|---|---|
+| 単体 | リポジトリ、Notifier、トークン更新 | APIクライアントを偽物に置き換える |
+| ウィジェット | 画面の表示、入力、エラー表示 | `flutter test`。成功と失敗の両方を書く |
+| E2E | しない（暫定。`5how-to-code.md` と揃える） | |
+
+- 実機・エミュレータでの動作確認は手動（理由: CIの範囲を絞る）
+
+## 決定
+- 状態管理: Riverpod、ルーティング: go_router、HTTPクライアント: dio（`3techstack.md` に記載）。理由: Flutterで広く使われ、情報が多い
+
+## 未定
+- 写真の選択方法（カメラ・ギャラリー）と、アップロード前の縮小
+- 画面のデザイン（色、部品）
 
 # githubに上げるの禁止のもの
 `.gitignore` で除外する。値は `.env` に書く。
