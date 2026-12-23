@@ -1,0 +1,29 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "D103", "PLR0913", "PLR2004", "SIM102"]
+
+[tool.ruff.lint.pylint]
+max-args = 3
+
+[tool.ruff.lint.per-file-ignores]
+"*_test.py" = ["PLR2004"]
+"conftest.py" = ["PLR2004"]
+
+[tool.mypy]
+strict = true
+files = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["app"]
+python_files = ["*_test.py"]
+
+[[tool.mypy.overrides]]
+# google-authは型注釈が無いので、呼び出す側のファイルだけ許可する
+module = ["app.infra.google_verifier"]
+disallow_untyped_calls = false
+
+[tool.coverage.run]
+omit = ["*_test.py", "*/fakes.py", "*/conftest.py"]

@@ -48,6 +48,8 @@ Consolidate cross-cutting concerns into shared code.
 Whenever you write new code or change code, other than comments, write unit tests.
 Update any existing tests that need to change.
 Write both success cases and failure cases.
+Name a test file `<name of the file under test>_test` and put it in the same directory as the file under test.
+Example: the test for `app/services/auth_service.py` is `app/services/auth_service_test.py`.
 
 ### Things to avoid
 Avoid metaprogramming as much as possible. If it is necessary, or you think it would be better to use it, consult me in chat.
