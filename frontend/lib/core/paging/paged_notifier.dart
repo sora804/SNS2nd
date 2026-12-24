@@ -25,17 +25,20 @@ class PagedState<T> {
 
   // 追加読み込み中の状態にする
   PagedState<T> loadingMore() {
-    return PagedState(items: items, nextCursor: nextCursor, isLoadingMore: true);
+    return PagedState(
+        items: items, nextCursor: nextCursor, isLoadingMore: true);
   }
 
   // 次ページを末尾に足した状態にする
   PagedState<T> loaded(PageResult<T> page) {
-    return PagedState(items: [...items, ...page.items], nextCursor: page.nextCursor);
+    return PagedState(
+        items: [...items, ...page.items], nextCursor: page.nextCursor);
   }
 
   // 追加読み込みに失敗した状態にする(既存の一覧は残す)
   PagedState<T> failedToLoadMore(AppError error) {
-    return PagedState(items: items, nextCursor: nextCursor, loadMoreError: error);
+    return PagedState(
+        items: items, nextCursor: nextCursor, loadMoreError: error);
   }
 
   // 一覧だけ差し替える
@@ -50,7 +53,8 @@ class PagedState<T> {
 }
 
 // カーソル方式の一覧を扱う共通の Notifier。サブクラスは fetchPage だけ実装する
-abstract class PagedNotifier<T, A> extends AutoDisposeFamilyAsyncNotifier<PagedState<T>, A> {
+abstract class PagedNotifier<T, A>
+    extends AutoDisposeFamilyAsyncNotifier<PagedState<T>, A> {
   // 1ページ取得する
   Future<PageResult<T>> fetchPage(PageQuery query);
 
@@ -63,7 +67,6 @@ abstract class PagedNotifier<T, A> extends AutoDisposeFamilyAsyncNotifier<PagedS
   // 次ページを読み込む。最後のページや読み込み中は何もしない
   // @return Future<void>: なし
   Future<void> loadMore() async {
-
     // 読み込める状態か確認する
     final current = state.valueOrNull;
     if (current == null || !current.hasMore || current.isLoadingMore) {
@@ -90,7 +93,9 @@ abstract class PagedNotifier<T, A> extends AutoDisposeFamilyAsyncNotifier<PagedS
     if (current == null) {
       return;
     }
-    final updated = current.items.map((item) => matches(item) ? update(item) : item).toList();
+    final updated = current.items
+        .map((item) => matches(item) ? update(item) : item)
+        .toList();
     state = AsyncData(current.withItems(updated));
   }
 
@@ -102,6 +107,7 @@ abstract class PagedNotifier<T, A> extends AutoDisposeFamilyAsyncNotifier<PagedS
     if (current == null) {
       return;
     }
-    state = AsyncData(current.withItems(current.items.where((item) => !matches(item)).toList()));
+    state = AsyncData(current
+        .withItems(current.items.where((item) => !matches(item)).toList()));
   }
 }

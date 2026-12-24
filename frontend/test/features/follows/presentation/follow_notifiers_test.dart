@@ -36,7 +36,9 @@ class FakeFollowRepository implements FollowRepository {
 
   @override
   Future<PageResult<User>> listFollowing(String userId, PageQuery query) async {
-    return PageResult(items: [User(id: 'f1', displayName: 'F1', createdAt: DateTime.utc(2026))]);
+    return PageResult(items: [
+      User(id: 'f1', displayName: 'F1', createdAt: DateTime.utc(2026))
+    ]);
   }
 
   @override
@@ -46,7 +48,8 @@ class FakeFollowRepository implements FollowRepository {
 }
 
 ProviderContainer buildContainer(FakeFollowRepository repository) {
-  final container = ProviderContainer(overrides: [followRepositoryProvider.overrideWithValue(repository)]);
+  final container = ProviderContainer(
+      overrides: [followRepositoryProvider.overrideWithValue(repository)]);
   addTearDown(container.dispose);
   return container;
 }
@@ -54,7 +57,8 @@ ProviderContainer buildContainer(FakeFollowRepository repository) {
 void main() {
   test('follow_and_unfollow_return_null_on_success', () async {
     final repository = FakeFollowRepository();
-    final notifier = buildContainer(repository).read(followActionProvider.notifier);
+    final notifier =
+        buildContainer(repository).read(followActionProvider.notifier);
 
     expect(await notifier.follow('u2'), isNull);
     expect(await notifier.unfollow('u2'), isNull);
@@ -63,8 +67,10 @@ void main() {
   });
 
   test('follow_returns_error_on_failure', () async {
-    final repository = FakeFollowRepository(error: const AppError(AppErrorKind.notFound, 'x'));
-    final notifier = buildContainer(repository).read(followActionProvider.notifier);
+    final repository =
+        FakeFollowRepository(error: const AppError(AppErrorKind.notFound, 'x'));
+    final notifier =
+        buildContainer(repository).read(followActionProvider.notifier);
 
     final error = await notifier.follow('nobody');
 

@@ -8,11 +8,15 @@ void main() {
   const rule = DeleteButtonRule();
 
   test('visible_for_owner_within_deletable_hours', () {
-    expect(rule.isVisible(target, 'u1', createdAt.add(const Duration(hours: deletableHours))), isTrue);
+    expect(
+        rule.isVisible(
+            target, 'u1', createdAt.add(const Duration(hours: deletableHours))),
+        isTrue);
   });
 
   test('hidden_for_owner_after_deletable_hours', () {
-    final now = createdAt.add(const Duration(hours: deletableHours, seconds: 1));
+    final now =
+        createdAt.add(const Duration(hours: deletableHours, seconds: 1));
     expect(rule.isVisible(target, 'u1', now), isFalse);
   });
 

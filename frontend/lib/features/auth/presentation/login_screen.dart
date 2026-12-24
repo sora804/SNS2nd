@@ -20,7 +20,8 @@ class LoginScreen extends ConsumerWidget {
     final error = state.error;
 
     // 通信エラーは再試行ボタン、それ以外はメッセージを出す
-    final isNetworkError = error is AppError && error.kind == AppErrorKind.network;
+    final isNetworkError =
+        error is AppError && error.kind == AppErrorKind.network;
     final errorText = error is AppError ? error.message : loginFailedMessage;
 
     return Scaffold(
@@ -36,8 +37,10 @@ class LoginScreen extends ConsumerWidget {
               const CircularProgressIndicator()
             else
               ElevatedButton(
-                onPressed: () => ref.read(loginNotifierProvider.notifier).login(),
-                child: Text(isNetworkError ? loginRetryLabel : loginButtonLabel),
+                onPressed: () =>
+                    ref.read(loginNotifierProvider.notifier).login(),
+                child:
+                    Text(isNetworkError ? loginRetryLabel : loginButtonLabel),
               ),
           ],
         ),

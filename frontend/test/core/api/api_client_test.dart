@@ -16,7 +16,8 @@ ApiClient buildClient(
   InMemoryTokenStorage storage,
   RefreshTokenRequester requestRefresh,
 ) {
-  final dio = Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = adapter;
+  final dio = Dio(BaseOptions(baseUrl: 'http://test'))
+    ..httpClientAdapter = adapter;
   final refresher = TokenRefresher(
     tokenStorage: storage,
     requestRefresh: requestRefresh,
@@ -25,14 +26,18 @@ ApiClient buildClient(
   return ApiClient(dio: dio, tokenStorage: storage, tokenRefresher: refresher);
 }
 
-Future<TokenPair> neverRefresh(String _) async => throw StateError('refresh must not be called');
+Future<TokenPair> neverRefresh(String _) async =>
+    throw StateError('refresh must not be called');
 
 void main() {
   bytesTests();
 
   test('send_adds_bearer_header_and_returns_body', () async {
-    final adapter = ScriptedAdapter([const FakeResponse(200, {'id': 'u1'})]);
-    final client = buildClient(adapter, InMemoryTokenStorage(accessToken: 'a1'), neverRefresh);
+    final adapter = ScriptedAdapter([
+      const FakeResponse(200, {'id': 'u1'})
+    ]);
+    final client = buildClient(
+        adapter, InMemoryTokenStorage(accessToken: 'a1'), neverRefresh);
 
     final body = await client.send(getMe);
 
@@ -40,9 +45,11 @@ void main() {
     expect(adapter.requests.single.headers['Authorization'], 'Bearer a1');
   });
 
-  test('send_without_auth_does_not_add_header_and_does_not_refresh_on_401', () async {
+  test('send_without_auth_does_not_add_header_and_does_not_refresh_on_401',
+      () async {
     final adapter = ScriptedAdapter([errorResponse(401, 'unauthorized')]);
-    final client = buildClient(adapter, InMemoryTokenStorage(accessToken: 'a1'), neverRefresh);
+    final client = buildClient(
+        adapter, InMemoryTokenStorage(accessToken: 'a1'), neverRefresh);
 
     await expectLater(
       client.send(const ApiRequest(
@@ -50,9 +57,11 @@ void main() {
         path: '/auth/google',
         requiresAuth: false,
       )),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
+      throwsA(isA<AppError>()
+          .having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
     );
-    expect(adapter.requests.single.headers.containsKey('Authorization'), isFalse);
+    expect(
+        adapter.requests.single.headers.containsKey('Authorization'), isFalse);
   });
 
   test('send_refreshes_on_401_and_retries_once_with_new_token', () async {
@@ -87,12 +96,14 @@ void main() {
 
     await expectLater(
       client.send(getMe),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
+      throwsA(isA<AppError>()
+          .having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
     );
     expect(adapter.requests, hasLength(2));
   });
 
-  test('send_throws_unauthorized_and_clears_tokens_when_refresh_fails', () async {
+  test('send_throws_unauthorized_and_clears_tokens_when_refresh_fails',
+      () async {
     final adapter = ScriptedAdapter([errorResponse(401, 'unauthorized')]);
     final storage = InMemoryTokenStorage(accessToken: 'a1', refreshToken: 'r1');
     final client = buildClient(
@@ -103,7 +114,8 @@ void main() {
 
     await expectLater(
       client.send(getMe),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
+      throwsA(isA<AppError>()
+          .having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
     );
     expect(storage.accessToken, isNull);
     expect(adapter.requests, hasLength(1));
@@ -111,11 +123,13 @@ void main() {
 
   test('send_does_not_refresh_on_403', () async {
     final adapter = ScriptedAdapter([errorResponse(403, 'forbidden')]);
-    final client = buildClient(adapter, InMemoryTokenStorage(accessToken: 'a1'), neverRefresh);
+    final client = buildClient(
+        adapter, InMemoryTokenStorage(accessToken: 'a1'), neverRefresh);
 
     await expectLater(
       client.send(getMe),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.forbidden)),
+      throwsA(isA<AppError>()
+          .having((e) => e.kind, 'kind', AppErrorKind.forbidden)),
     );
   });
 
@@ -148,13 +162,16 @@ void bytesTests() {
       const FakeResponse(200, {'x': 1}),
       errorResponse(404, 'not_found'),
     ]);
-    final client = buildClient(adapter, InMemoryTokenStorage(accessToken: 'a1'), neverRefresh);
-    const request = ApiRequest(method: 'GET', path: '/photos/p1', expectBytes: true);
+    final client = buildClient(
+        adapter, InMemoryTokenStorage(accessToken: 'a1'), neverRefresh);
+    const request =
+        ApiRequest(method: 'GET', path: '/photos/p1', expectBytes: true);
 
     expect(await client.send(request), isA<List<int>>());
     await expectLater(
       client.send(request),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.notFound)),
+      throwsA(
+          isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.notFound)),
     );
   });
 }

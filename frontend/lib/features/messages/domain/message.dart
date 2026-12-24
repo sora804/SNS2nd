@@ -40,7 +40,8 @@ class Conversation {
   factory Conversation.fromJson(Map<String, dynamic> json) {
     return Conversation(
       peer: User.fromJson(json['peer'] as Map<String, dynamic>),
-      lastMessage: Message.fromJson(json['last_message'] as Map<String, dynamic>),
+      lastMessage:
+          Message.fromJson(json['last_message'] as Map<String, dynamic>),
     );
   }
 

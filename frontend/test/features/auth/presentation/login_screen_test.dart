@@ -14,7 +14,8 @@ Widget buildScreen(FakeAuthRepository repository) {
   return ProviderScope(
     overrides: [
       authRepositoryProvider.overrideWithValue(repository),
-      googleIdTokenProviderProvider.overrideWithValue(FakeGoogleIdTokenProvider('id-token')),
+      googleIdTokenProviderProvider
+          .overrideWithValue(FakeGoogleIdTokenProvider('id-token')),
       tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
     ],
     child: const MaterialApp(home: LoginScreen()),

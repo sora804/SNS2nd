@@ -29,8 +29,10 @@ class ApiMessageRepository implements MessageRepository {
   // @return Future<List<Conversation>>: 会話の一覧
   @override
   Future<List<Conversation>> listConversations() async {
-    final response = await _apiClient.send(const ApiRequest(method: 'GET', path: '/conversations'));
-    final rawItems = response is Map<String, dynamic> ? response['items'] : response;
+    final response = await _apiClient
+        .send(const ApiRequest(method: 'GET', path: '/conversations'));
+    final rawItems =
+        response is Map<String, dynamic> ? response['items'] : response;
     if (rawItems is! List) {
       throw const AppError(AppErrorKind.unknown, _invalidListMessage);
     }
@@ -38,7 +40,8 @@ class ApiMessageRepository implements MessageRepository {
   }
 
   @override
-  Future<PageResult<Message>> listMessages(String userId, PageQuery query) async {
+  Future<PageResult<Message>> listMessages(
+      String userId, PageQuery query) async {
     final response = await _apiClient.send(ApiRequest(
       method: 'GET',
       path: '/conversations/$userId/messages',
@@ -49,6 +52,7 @@ class ApiMessageRepository implements MessageRepository {
 
   @override
   Future<void> deleteMessage(String messageId) async {
-    await _apiClient.send(ApiRequest(method: 'DELETE', path: '/messages/$messageId'));
+    await _apiClient
+        .send(ApiRequest(method: 'DELETE', path: '/messages/$messageId'));
   }
 }

@@ -19,7 +19,8 @@ class ConversationsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text(conversationsTitle)),
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorView(error: error, onRetry: () => ref.invalidate(conversationsProvider)),
+        error: (error, _) => ErrorView(
+            error: error, onRetry: () => ref.invalidate(conversationsProvider)),
         data: (conversations) {
           if (conversations.isEmpty) {
             return const Center(child: Text(emptyListText));

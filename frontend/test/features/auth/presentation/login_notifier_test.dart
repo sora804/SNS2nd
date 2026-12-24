@@ -10,10 +10,12 @@ import 'package:sns_app/features/auth/presentation/login_notifier.dart';
 import '../../../core/fakes.dart';
 import '../fakes.dart';
 
-ProviderContainer buildContainer(FakeAuthRepository repository, String? idToken) {
+ProviderContainer buildContainer(
+    FakeAuthRepository repository, String? idToken) {
   final container = ProviderContainer(overrides: [
     authRepositoryProvider.overrideWithValue(repository),
-    googleIdTokenProviderProvider.overrideWithValue(FakeGoogleIdTokenProvider(idToken)),
+    googleIdTokenProviderProvider
+        .overrideWithValue(FakeGoogleIdTokenProvider(idToken)),
     tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
   ]);
   addTearDown(container.dispose);

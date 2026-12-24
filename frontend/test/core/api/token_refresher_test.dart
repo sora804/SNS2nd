@@ -60,7 +60,8 @@ void main() {
     expect(callCount, 0);
   });
 
-  test('refresh_clears_tokens_and_notifies_when_refresh_token_missing', () async {
+  test('refresh_clears_tokens_and_notifies_when_refresh_token_missing',
+      () async {
     final storage = InMemoryTokenStorage(accessToken: 'a1');
     var expired = false;
     final refresher = TokenRefresher(
@@ -71,24 +72,28 @@ void main() {
 
     await expectLater(
       refresher.refresh('a1'),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
+      throwsA(isA<AppError>()
+          .having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
     );
     expect(expired, isTrue);
     expect(storage.accessToken, isNull);
   });
 
-  test('refresh_clears_tokens_and_notifies_when_server_returns_unauthorized', () async {
+  test('refresh_clears_tokens_and_notifies_when_server_returns_unauthorized',
+      () async {
     final storage = InMemoryTokenStorage(accessToken: 'a1', refreshToken: 'r1');
     var expired = false;
     final refresher = TokenRefresher(
       tokenStorage: storage,
-      requestRefresh: (_) async => throw const AppError(AppErrorKind.unauthorized, 'x'),
+      requestRefresh: (_) async =>
+          throw const AppError(AppErrorKind.unauthorized, 'x'),
       onSessionExpired: () => expired = true,
     );
 
     await expectLater(
       refresher.refresh('a1'),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
+      throwsA(isA<AppError>()
+          .having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
     );
     expect(expired, isTrue);
     expect(storage.refreshToken, isNull);
@@ -99,13 +104,15 @@ void main() {
     var expired = false;
     final refresher = TokenRefresher(
       tokenStorage: storage,
-      requestRefresh: (_) async => throw const AppError(AppErrorKind.network, 'x'),
+      requestRefresh: (_) async =>
+          throw const AppError(AppErrorKind.network, 'x'),
       onSessionExpired: () => expired = true,
     );
 
     await expectLater(
       refresher.refresh('a1'),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.network)),
+      throwsA(
+          isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.network)),
     );
     expect(expired, isFalse);
     expect(storage.refreshToken, 'r1');
@@ -118,7 +125,9 @@ void main() {
       tokenStorage: storage,
       requestRefresh: (_) async {
         callCount++;
-        return TokenPair(accessToken: 'a${callCount + 1}', refreshToken: 'r${callCount + 1}');
+        return TokenPair(
+            accessToken: 'a${callCount + 1}',
+            refreshToken: 'r${callCount + 1}');
       },
       onSessionExpired: () {},
     );

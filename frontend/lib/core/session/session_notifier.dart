@@ -16,8 +16,10 @@ class SessionNotifier extends Notifier<SessionState> {
   // 保存済みのリフレッシュトークンの有無でログイン状態を復元する
   // @return Future<void>: なし
   Future<void> _restore() async {
-    final refreshToken = await ref.read(tokenStorageProvider).readRefreshToken();
-    state = refreshToken == null ? SessionState.loggedOut : SessionState.loggedIn;
+    final refreshToken =
+        await ref.read(tokenStorageProvider).readRefreshToken();
+    state =
+        refreshToken == null ? SessionState.loggedOut : SessionState.loggedIn;
   }
 
   // ログイン済みにする
@@ -33,4 +35,5 @@ class SessionNotifier extends Notifier<SessionState> {
   }
 }
 
-final sessionProvider = NotifierProvider<SessionNotifier, SessionState>(SessionNotifier.new);
+final sessionProvider =
+    NotifierProvider<SessionNotifier, SessionState>(SessionNotifier.new);

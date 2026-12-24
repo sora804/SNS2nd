@@ -18,15 +18,18 @@ class SecureTokenStorage implements TokenStorage {
   final FlutterSecureStorage _storage;
 
   @override
-  Future<String?> readAccessToken() => _storage.read(key: accessTokenStorageKey);
+  Future<String?> readAccessToken() =>
+      _storage.read(key: accessTokenStorageKey);
 
   @override
-  Future<String?> readRefreshToken() => _storage.read(key: refreshTokenStorageKey);
+  Future<String?> readRefreshToken() =>
+      _storage.read(key: refreshTokenStorageKey);
 
   @override
   Future<void> saveTokens(TokenPair tokens) async {
     await _storage.write(key: accessTokenStorageKey, value: tokens.accessToken);
-    await _storage.write(key: refreshTokenStorageKey, value: tokens.refreshToken);
+    await _storage.write(
+        key: refreshTokenStorageKey, value: tokens.refreshToken);
   }
 
   @override

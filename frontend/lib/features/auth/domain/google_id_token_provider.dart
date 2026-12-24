@@ -8,5 +8,6 @@ abstract class GoogleIdTokenProvider {
 
 // 実装は app.dart で override する
 final googleIdTokenProviderProvider = Provider<GoogleIdTokenProvider>(
-  (ref) => throw UnimplementedError('googleIdTokenProviderProvider must be overridden'),
+  (ref) => throw UnimplementedError(
+      'googleIdTokenProviderProvider must be overridden'),
 );

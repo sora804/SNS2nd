@@ -21,7 +21,8 @@ class PostDetailNotifier extends AutoDisposeFamilyAsyncNotifier<Post, String> {
       return null;
     }
     try {
-      state = AsyncData(await applyReactionToggle(ref.read(postRepositoryProvider), current));
+      state = AsyncData(
+          await applyReactionToggle(ref.read(postRepositoryProvider), current));
       return null;
     } on AppError catch (error) {
       return error;

@@ -64,11 +64,17 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
           if (error != null && !isInputError) Text(buildErrorMessage(error)),
           if (state.photoPath != null) ...[
             const Text(photoSelectedText),
-            TextButton(onPressed: notifier.removePhoto, child: const Text(removePhotoLabel)),
+            TextButton(
+                onPressed: notifier.removePhoto,
+                child: const Text(removePhotoLabel)),
           ] else
-            TextButton(onPressed: notifier.pickPhoto, child: const Text(pickPhotoLabel)),
+            TextButton(
+                onPressed: notifier.pickPhoto,
+                child: const Text(pickPhotoLabel)),
           ElevatedButton(
-            onPressed: state.isSubmitting ? null : () => notifier.submit(_controller.text, widget.parentId),
+            onPressed: state.isSubmitting
+                ? null
+                : () => notifier.submit(_controller.text, widget.parentId),
             child: const Text(postSubmitLabel),
           ),
         ],

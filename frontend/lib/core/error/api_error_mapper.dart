@@ -31,7 +31,6 @@ const Set<DioExceptionType> _networkExceptionTypes = {
 // @param exception DioException: dioが投げた例外
 // @return AppError: 画面が分岐できる種類つきのエラー
 AppError mapDioException(DioException exception) {
-
   // 通信自体の失敗(タイムアウト・接続不可)はネットワークエラーにする
   if (_networkExceptionTypes.contains(exception.type)) {
     return const AppError(AppErrorKind.network, _networkErrorMessage);

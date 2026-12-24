@@ -76,15 +76,20 @@ FakeResponse errorResponse(int statusCode, String code) {
 }
 
 // フェイクのアダプタとストレージを組み合わせた ApiClient を作る(トークン更新は常に失敗する)
-ApiClient buildTestApiClient(ScriptedAdapter adapter, {InMemoryTokenStorage? storage}) {
-  final tokenStorage = storage ?? InMemoryTokenStorage(accessToken: 'a1', refreshToken: 'r1');
-  final dio = Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = adapter;
+ApiClient buildTestApiClient(ScriptedAdapter adapter,
+    {InMemoryTokenStorage? storage}) {
+  final tokenStorage =
+      storage ?? InMemoryTokenStorage(accessToken: 'a1', refreshToken: 'r1');
+  final dio = Dio(BaseOptions(baseUrl: 'http://test'))
+    ..httpClientAdapter = adapter;
   final refresher = TokenRefresher(
     tokenStorage: tokenStorage,
-    requestRefresh: (_) async => throw const AppError(AppErrorKind.unauthorized, 'x'),
+    requestRefresh: (_) async =>
+        throw const AppError(AppErrorKind.unauthorized, 'x'),
     onSessionExpired: () {},
   );
-  return ApiClient(dio: dio, tokenStorage: tokenStorage, tokenRefresher: refresher);
+  return ApiClient(
+      dio: dio, tokenStorage: tokenStorage, tokenRefresher: refresher);
 }
 
 // テスト用のJSON

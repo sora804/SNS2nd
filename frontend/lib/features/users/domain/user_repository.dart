@@ -16,5 +16,6 @@ abstract class UserRepository {
 
 // 実装は app.dart で override する
 final userRepositoryProvider = Provider<UserRepository>(
-  (ref) => throw UnimplementedError('userRepositoryProvider must be overridden'),
+  (ref) =>
+      throw UnimplementedError('userRepositoryProvider must be overridden'),
 );

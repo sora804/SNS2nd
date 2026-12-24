@@ -10,7 +10,6 @@ import 'token_pair.dart';
 // @param refreshToken String: 保存してあるリフレッシュトークン
 // @return Future<TokenPair>: 新しいトークンの組。失敗時は AppError
 Future<TokenPair> requestTokenRefresh(Dio dio, String refreshToken) async {
-
   // リフレッシュAPIを呼び、通信エラーは AppError に変換する
   try {
     final response = await dio.post<Map<String, dynamic>>(

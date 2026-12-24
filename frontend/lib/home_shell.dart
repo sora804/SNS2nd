@@ -27,15 +27,22 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [TimelineScreen(), ConversationsScreen(), _MyProfileTab()],
+        children: const [
+          TimelineScreen(),
+          ConversationsScreen(),
+          _MyProfileTab()
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: timelineTabLabel),
-          NavigationDestination(icon: Icon(Icons.mail), label: messagesTabLabel),
-          NavigationDestination(icon: Icon(Icons.person), label: profileTabLabel),
+          NavigationDestination(
+              icon: Icon(Icons.home), label: timelineTabLabel),
+          NavigationDestination(
+              icon: Icon(Icons.mail), label: messagesTabLabel),
+          NavigationDestination(
+              icon: Icon(Icons.person), label: profileTabLabel),
         ],
       ),
     );
@@ -50,7 +57,8 @@ class _MyProfileTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ref.watch(currentUserProvider).when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => ErrorView(error: error, onRetry: () => ref.invalidate(currentUserProvider)),
+          error: (error, _) => ErrorView(
+              error: error, onRetry: () => ref.invalidate(currentUserProvider)),
           data: (user) => ProfileScreen(userId: user.id),
         );
   }

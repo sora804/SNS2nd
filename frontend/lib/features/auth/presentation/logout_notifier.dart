@@ -16,4 +16,5 @@ class LogoutNotifier extends AutoDisposeNotifier<void> {
   }
 }
 
-final logoutNotifierProvider = NotifierProvider.autoDispose<LogoutNotifier, void>(LogoutNotifier.new);
+final logoutNotifierProvider =
+    NotifierProvider.autoDispose<LogoutNotifier, void>(LogoutNotifier.new);

@@ -21,5 +21,6 @@ abstract class FollowRepository {
 
 // 実装は app.dart で override する
 final followRepositoryProvider = Provider<FollowRepository>(
-  (ref) => throw UnimplementedError('followRepositoryProvider must be overridden'),
+  (ref) =>
+      throw UnimplementedError('followRepositoryProvider must be overridden'),
 );

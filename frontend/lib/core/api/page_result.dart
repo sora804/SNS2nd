@@ -8,7 +8,8 @@ class PageResult<T> {
   // @param body Object?: レスポンスのボディ
   // @param parseItem T Function(Map<String, dynamic>): 1件の変換関数
   // @return PageResult<T>: 変換結果
-  factory PageResult.fromJson(Object? body, T Function(Map<String, dynamic>) parseItem) {
+  factory PageResult.fromJson(
+      Object? body, T Function(Map<String, dynamic>) parseItem) {
     final json = asJsonObject(body);
     return PageResult(
       items: parseObjectList(json['items'], parseItem),

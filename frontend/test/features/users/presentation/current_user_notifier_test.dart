@@ -10,7 +10,8 @@ import 'package:sns_app/features/users/presentation/current_user_notifier.dart';
 import '../../../core/fakes.dart';
 import '../fakes.dart';
 
-ProviderContainer buildContainer(FakeUserRepository repository, {bool loggedIn = true}) {
+ProviderContainer buildContainer(FakeUserRepository repository,
+    {bool loggedIn = true}) {
   final container = ProviderContainer(overrides: [
     userRepositoryProvider.overrideWithValue(repository),
     tokenStorageProvider.overrideWithValue(
@@ -58,7 +59,8 @@ void main() {
   });
 
   test('update_profile_returns_error_and_keeps_user_on_failure', () async {
-    final repository = FakeUserRepository(error: const AppError(AppErrorKind.invalidInput, 'empty'));
+    final repository = FakeUserRepository(
+        error: const AppError(AppErrorKind.invalidInput, 'empty'));
     final container = buildContainer(repository);
     await pumpEventQueue();
     await container.read(currentUserProvider.future);

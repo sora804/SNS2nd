@@ -27,16 +27,23 @@ class PhotoView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ref.watch(photoBytesProvider(photoId)).when(
-          loading: () => const SizedBox(height: photoMaxHeight, child: Center(child: CircularProgressIndicator())),
+          loading: () => const SizedBox(
+              height: photoMaxHeight,
+              child: Center(child: CircularProgressIndicator())),
           error: (_, __) => const Icon(Icons.broken_image),
-          data: (bytes) => Image.memory(bytes, height: photoMaxHeight, fit: BoxFit.cover),
+          data: (bytes) =>
+              Image.memory(bytes, height: photoMaxHeight, fit: BoxFit.cover),
         );
   }
 }
 
 // 投稿1件の表示(著者、本文、写真、リアクション)
 class PostTile extends StatelessWidget {
-  const PostTile({required this.post, required this.onToggleReaction, this.onTap, super.key});
+  const PostTile(
+      {required this.post,
+      required this.onToggleReaction,
+      this.onTap,
+      super.key});
 
   final Post post;
   final VoidCallback onToggleReaction;
@@ -54,7 +61,8 @@ class PostTile extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: () => context.push('/users/${post.author.id}'),
-                child: Text(post.author.displayName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(post.author.displayName,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
               Text(post.body),
               if (post.photoId != null) PhotoView(photoId: post.photoId!),
@@ -62,7 +70,9 @@ class PostTile extends StatelessWidget {
                 children: [
                   IconButton(
                     key: const Key('reaction_button'),
-                    icon: Icon(post.myReaction ? Icons.favorite : Icons.favorite_border),
+                    icon: Icon(post.myReaction
+                        ? Icons.favorite
+                        : Icons.favorite_border),
                     onPressed: onToggleReaction,
                   ),
                   Text('${post.reactionCount}'),
@@ -108,7 +118,8 @@ class PostListView extends StatelessWidget {
           if (error == null || !context.mounted) {
             return;
           }
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(buildErrorMessage(error))));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(buildErrorMessage(error))));
         },
       ),
     );

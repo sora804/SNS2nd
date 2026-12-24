@@ -34,18 +34,25 @@ import 'home_shell.dart';
 // 実装を domain のインターフェースに差し込む(依存の組み立て)
 final List<Override> appOverrides = [
   authRepositoryProvider.overrideWith(
-    (ref) => ApiAuthRepository(ref.watch(apiClientProvider), ref.watch(tokenStorageProvider)),
+    (ref) => ApiAuthRepository(
+        ref.watch(apiClientProvider), ref.watch(tokenStorageProvider)),
   ),
   googleIdTokenProviderProvider.overrideWith(
     (ref) => GoogleSignInIdTokenProvider(
-      GoogleSignIn(scopes: googleSignInScopes, serverClientId: googleServerClientId),
+      GoogleSignIn(
+          scopes: googleSignInScopes, serverClientId: googleServerClientId),
     ),
   ),
-  userRepositoryProvider.overrideWith((ref) => ApiUserRepository(ref.watch(apiClientProvider))),
-  postRepositoryProvider.overrideWith((ref) => ApiPostRepository(ref.watch(apiClientProvider))),
-  photoPickerProvider.overrideWith((ref) => ImagePickerPhotoPicker(ImagePicker())),
-  followRepositoryProvider.overrideWith((ref) => ApiFollowRepository(ref.watch(apiClientProvider))),
-  messageRepositoryProvider.overrideWith((ref) => ApiMessageRepository(ref.watch(apiClientProvider))),
+  userRepositoryProvider
+      .overrideWith((ref) => ApiUserRepository(ref.watch(apiClientProvider))),
+  postRepositoryProvider
+      .overrideWith((ref) => ApiPostRepository(ref.watch(apiClientProvider))),
+  photoPickerProvider
+      .overrideWith((ref) => ImagePickerPhotoPicker(ImagePicker())),
+  followRepositoryProvider
+      .overrideWith((ref) => ApiFollowRepository(ref.watch(apiClientProvider))),
+  messageRepositoryProvider.overrideWith(
+      (ref) => ApiMessageRepository(ref.watch(apiClientProvider))),
 ];
 
 // ログイン状態に応じて画面を切り替えるルーター
@@ -58,7 +65,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: splashRoute,
     refreshListenable: refresh,
-    redirect: (context, state) => resolveRedirect(ref.read(sessionProvider), state.matchedLocation),
+    redirect: (context, state) =>
+        resolveRedirect(ref.read(sessionProvider), state.matchedLocation),
     routes: [
       GoRoute(path: splashRoute, builder: (_, __) => const _SplashScreen()),
       GoRoute(path: loginRoute, builder: (_, __) => const LoginScreen()),
@@ -67,25 +75,28 @@ final routerProvider = Provider<GoRouter>((ref) {
       // '/posts/new' は '/posts/:id' より先に書く(newがIDとして解釈されないように)
       GoRoute(
         path: newPostRoute,
-        builder: (_, state) => PostCreateScreen(parentId: state.uri.queryParameters[parentQueryKey]),
+        builder: (_, state) => PostCreateScreen(
+            parentId: state.uri.queryParameters[parentQueryKey]),
       ),
       GoRoute(
         path: '/posts/:id',
-        builder: (_, state) => PostDetailScreen(postId: state.pathParameters['id']!),
+        builder: (_, state) =>
+            PostDetailScreen(postId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/users/:id',
-        builder: (_, state) => ProfileScreen(userId: state.pathParameters['id']!),
+        builder: (_, state) =>
+            ProfileScreen(userId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/users/:id/following',
-        builder: (_, state) =>
-            FollowListScreen(userId: state.pathParameters['id']!, showFollowers: false),
+        builder: (_, state) => FollowListScreen(
+            userId: state.pathParameters['id']!, showFollowers: false),
       ),
       GoRoute(
         path: '/users/:id/followers',
-        builder: (_, state) =>
-            FollowListScreen(userId: state.pathParameters['id']!, showFollowers: true),
+        builder: (_, state) => FollowListScreen(
+            userId: state.pathParameters['id']!, showFollowers: true),
       ),
       GoRoute(
         path: '/chats/:id',

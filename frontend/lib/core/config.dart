@@ -23,7 +23,8 @@ const String accessTokenStorageKey = 'access_token';
 const String refreshTokenStorageKey = 'refresh_token';
 
 // GoogleのサーバークライアントID(IDトークンの発行に必要。秘密ではないが --dart-define で渡す)
-const String googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+const String googleServerClientId =
+    String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 const List<String> googleSignInScopes = ['email'];
 
 // 認証APIのパス

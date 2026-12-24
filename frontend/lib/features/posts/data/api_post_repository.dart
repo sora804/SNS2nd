@@ -31,7 +31,8 @@ class ApiPostRepository implements PostRepository {
 
   @override
   Future<Post> getPost(String postId) async {
-    final body = await _apiClient.send(ApiRequest(method: 'GET', path: '/posts/$postId'));
+    final body = await _apiClient
+        .send(ApiRequest(method: 'GET', path: '/posts/$postId'));
     return Post.fromJson(asJsonObject(body));
   }
 
@@ -45,8 +46,10 @@ class ApiPostRepository implements PostRepository {
   // @return Future<String>: photo_id
   @override
   Future<String> uploadPhoto(PhotoInput input) async {
-    final form = FormData.fromMap({'file': await MultipartFile.fromFile(input.path)});
-    final body = await _apiClient.send(ApiRequest(method: 'POST', path: '/photos', body: form));
+    final form =
+        FormData.fromMap({'file': await MultipartFile.fromFile(input.path)});
+    final body = await _apiClient
+        .send(ApiRequest(method: 'POST', path: '/photos', body: form));
     final photoId = asJsonObject(body)['photo_id'];
     if (photoId is! String) {
       throw const AppError(AppErrorKind.unknown, _invalidPhotoResponseMessage);
@@ -81,12 +84,14 @@ class ApiPostRepository implements PostRepository {
 
   @override
   Future<void> setReaction(String postId) async {
-    await _apiClient.send(ApiRequest(method: 'PUT', path: '/posts/$postId/reaction'));
+    await _apiClient
+        .send(ApiRequest(method: 'PUT', path: '/posts/$postId/reaction'));
   }
 
   @override
   Future<void> removeReaction(String postId) async {
-    await _apiClient.send(ApiRequest(method: 'DELETE', path: '/posts/$postId/reaction'));
+    await _apiClient
+        .send(ApiRequest(method: 'DELETE', path: '/posts/$postId/reaction'));
   }
 
   // 投稿一覧を取得する

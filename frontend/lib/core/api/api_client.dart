@@ -25,7 +25,6 @@ class ApiClient {
   // @param request ApiRequest: 送る内容
   // @return Future<dynamic>: デコード済みのレスポンスボディ。失敗時は AppError
   Future<dynamic> send(ApiRequest request) async {
-
     // 認証不要のリクエストは、そのまま1回だけ送る
     if (!request.requiresAuth) {
       return _execute(request, null);
@@ -51,7 +50,6 @@ class ApiClient {
   // @param accessToken String?: 付けるアクセストークン(null なら付けない)
   // @return Future<dynamic>: レスポンスボディ
   Future<dynamic> _execute(ApiRequest request, String? accessToken) async {
-
     // 認証ヘッダーを組み立てる
     final headers = <String, dynamic>{};
     if (accessToken != null) {

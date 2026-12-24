@@ -12,13 +12,15 @@ class ApiUserRepository implements UserRepository {
 
   @override
   Future<User> getMe() async {
-    final body = await _apiClient.send(const ApiRequest(method: 'GET', path: '/users/me'));
+    final body = await _apiClient
+        .send(const ApiRequest(method: 'GET', path: '/users/me'));
     return User.fromJson(asJsonObject(body));
   }
 
   @override
   Future<User> getUser(String userId) async {
-    final body = await _apiClient.send(ApiRequest(method: 'GET', path: '/users/$userId'));
+    final body = await _apiClient
+        .send(ApiRequest(method: 'GET', path: '/users/$userId'));
     return User.fromJson(asJsonObject(body));
   }
 

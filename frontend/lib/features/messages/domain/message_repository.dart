@@ -21,5 +21,6 @@ abstract class MessageRepository {
 
 // 実装は app.dart で override する
 final messageRepositoryProvider = Provider<MessageRepository>(
-  (ref) => throw UnimplementedError('messageRepositoryProvider must be overridden'),
+  (ref) =>
+      throw UnimplementedError('messageRepositoryProvider must be overridden'),
 );

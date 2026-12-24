@@ -16,7 +16,8 @@ Message makeMessage(String id, {String senderId = 'me', DateTime? createdAt}) {
 
 // DMリポジトリのフェイク。error があれば送信・削除で投げる
 class FakeMessageRepository implements MessageRepository {
-  FakeMessageRepository({List<Message>? messages, this.conversations = const [], this.error})
+  FakeMessageRepository(
+      {List<Message>? messages, this.conversations = const [], this.error})
       : messages = messages ?? [];
 
   final List<Message> messages;
@@ -43,7 +44,8 @@ class FakeMessageRepository implements MessageRepository {
   Future<List<Conversation>> listConversations() async => conversations;
 
   @override
-  Future<PageResult<Message>> listMessages(String userId, PageQuery query) async {
+  Future<PageResult<Message>> listMessages(
+      String userId, PageQuery query) async {
     return PageResult(items: List.of(messages));
   }
 
@@ -56,7 +58,8 @@ class FakeMessageRepository implements MessageRepository {
 
 Conversation makeConversation(String peerId) {
   return Conversation(
-    peer: User(id: peerId, displayName: 'peer-$peerId', createdAt: DateTime.utc(2026)),
+    peer: User(
+        id: peerId, displayName: 'peer-$peerId', createdAt: DateTime.utc(2026)),
     lastMessage: makeMessage('last'),
   );
 }

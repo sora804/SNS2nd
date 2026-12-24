@@ -5,9 +5,11 @@ import 'package:sns_app/features/messages/data/api_message_repository.dart';
 
 import '../../../core/fakes.dart';
 
-ApiMessageRepository build(ScriptedAdapter adapter) => ApiMessageRepository(buildTestApiClient(adapter));
+ApiMessageRepository build(ScriptedAdapter adapter) =>
+    ApiMessageRepository(buildTestApiClient(adapter));
 
-Map<String, dynamic> conversationJson() => {'peer': userJson('u2'), 'last_message': messageJson('m1')};
+Map<String, dynamic> conversationJson() =>
+    {'peer': userJson('u2'), 'last_message': messageJson('m1')};
 
 void main() {
   test('send_message_posts_body_and_parses_message', () async {
@@ -21,16 +23,20 @@ void main() {
   });
 
   test('send_message_throws_invalid_input_when_body_empty', () async {
-    final repository = build(ScriptedAdapter([errorResponse(422, 'invalid_input')]));
+    final repository =
+        build(ScriptedAdapter([errorResponse(422, 'invalid_input')]));
 
     await expectLater(
       repository.sendMessage('u2', ''),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.invalidInput)),
+      throwsA(isA<AppError>()
+          .having((e) => e.kind, 'kind', AppErrorKind.invalidInput)),
     );
   });
 
   test('list_conversations_accepts_plain_array', () async {
-    final adapter = ScriptedAdapter([FakeResponse(200, [conversationJson()])]);
+    final adapter = ScriptedAdapter([
+      FakeResponse(200, [conversationJson()])
+    ]);
 
     final conversations = await build(adapter).listConversations();
 
@@ -40,24 +46,33 @@ void main() {
 
   test('list_conversations_accepts_items_object', () async {
     final adapter = ScriptedAdapter([
-      FakeResponse(200, {'items': [conversationJson()], 'next_cursor': null}),
+      FakeResponse(200, {
+        'items': [conversationJson()],
+        'next_cursor': null
+      }),
     ]);
 
     expect(await build(adapter).listConversations(), hasLength(1));
   });
 
   test('list_conversations_throws_unknown_on_unexpected_body', () async {
-    final repository = build(ScriptedAdapter([const FakeResponse(200, {'x': 1})]));
+    final repository = build(ScriptedAdapter([
+      const FakeResponse(200, {'x': 1})
+    ]));
 
     await expectLater(
       repository.listConversations(),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unknown)),
+      throwsA(
+          isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unknown)),
     );
   });
 
   test('list_messages_parses_page', () async {
     final adapter = ScriptedAdapter([
-      FakeResponse(200, {'items': [messageJson('m1')], 'next_cursor': 'c'}),
+      FakeResponse(200, {
+        'items': [messageJson('m1')],
+        'next_cursor': 'c'
+      }),
     ]);
 
     final page = await build(adapter).listMessages('u2', const PageQuery());
@@ -67,11 +82,13 @@ void main() {
   });
 
   test('delete_message_throws_deletion_expired_on_409', () async {
-    final repository = build(ScriptedAdapter([errorResponse(409, 'deletion_expired')]));
+    final repository =
+        build(ScriptedAdapter([errorResponse(409, 'deletion_expired')]));
 
     await expectLater(
       repository.deleteMessage('m1'),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.deletionExpired)),
+      throwsA(isA<AppError>()
+          .having((e) => e.kind, 'kind', AppErrorKind.deletionExpired)),
     );
   });
 }

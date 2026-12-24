@@ -47,7 +47,8 @@ abstract class PhotoPicker {
 
 // 実装は app.dart で override する
 final postRepositoryProvider = Provider<PostRepository>(
-  (ref) => throw UnimplementedError('postRepositoryProvider must be overridden'),
+  (ref) =>
+      throw UnimplementedError('postRepositoryProvider must be overridden'),
 );
 
 final photoPickerProvider = Provider<PhotoPicker>(

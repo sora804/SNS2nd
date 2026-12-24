@@ -20,7 +20,6 @@ class ApiAuthRepository implements AuthRepository {
   // @return Future<TokenPair>: 発行されたトークンの組。失敗時は AppError
   @override
   Future<TokenPair> loginWithGoogle(String idToken) async {
-
     // ログインAPIを呼ぶ(ログイン前なので認証ヘッダーなし)
     final body = await _apiClient.send(ApiRequest(
       method: 'POST',
@@ -44,7 +43,6 @@ class ApiAuthRepository implements AuthRepository {
   // @return Future<void>: なし
   @override
   Future<void> logout() async {
-
     // リフレッシュトークンがあればサーバーに失効を依頼する。失敗しても端末側は消す
     final refreshToken = await _tokenStorage.readRefreshToken();
     try {

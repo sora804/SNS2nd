@@ -7,7 +7,8 @@ import 'package:sns_app/features/posts/presentation/post_detail_notifier.dart';
 import '../fakes.dart';
 
 ProviderContainer buildContainer(FakePostRepository repository) {
-  final container = ProviderContainer(overrides: [postRepositoryProvider.overrideWithValue(repository)]);
+  final container = ProviderContainer(
+      overrides: [postRepositoryProvider.overrideWithValue(repository)]);
   addTearDown(container.dispose);
   container.listen(postDetailProvider('p1'), (_, __) {});
   return container;
@@ -18,10 +19,13 @@ void main() {
     final container = buildContainer(FakePostRepository());
     await container.read(postDetailProvider('p1').future);
 
-    final error = await container.read(postDetailProvider('p1').notifier).toggleReaction();
+    final error = await container
+        .read(postDetailProvider('p1').notifier)
+        .toggleReaction();
 
     expect(error, isNull);
-    expect(container.read(postDetailProvider('p1')).requireValue.myReaction, isTrue);
+    expect(container.read(postDetailProvider('p1')).requireValue.myReaction,
+        isTrue);
   });
 
   test('delete_calls_api_and_returns_null_on_success', () async {
@@ -29,7 +33,8 @@ void main() {
     final container = buildContainer(repository);
     await container.read(postDetailProvider('p1').future);
 
-    final error = await container.read(postDetailProvider('p1').notifier).delete();
+    final error =
+        await container.read(postDetailProvider('p1').notifier).delete();
 
     expect(error, isNull);
     expect(repository.deleted, ['p1']);
@@ -42,7 +47,8 @@ void main() {
     final container = buildContainer(repository);
     await container.read(postDetailProvider('p1').future);
 
-    final error = await container.read(postDetailProvider('p1').notifier).delete();
+    final error =
+        await container.read(postDetailProvider('p1').notifier).delete();
 
     expect(error?.kind, AppErrorKind.deletionExpired);
     expect(repository.deleted, isEmpty);

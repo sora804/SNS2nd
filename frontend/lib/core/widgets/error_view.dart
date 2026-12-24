@@ -14,7 +14,9 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final message = error is AppError ? buildErrorMessage(error as AppError) : unknownMessage;
+    final message = error is AppError
+        ? buildErrorMessage(error as AppError)
+        : unknownMessage;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,

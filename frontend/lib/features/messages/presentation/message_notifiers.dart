@@ -8,16 +8,16 @@ import '../domain/message.dart';
 import '../domain/message_repository.dart';
 
 // 会話一覧画面の状態
-class ConversationsNotifier extends AutoDisposeAsyncNotifier<List<Conversation>> {
+class ConversationsNotifier
+    extends AutoDisposeAsyncNotifier<List<Conversation>> {
   @override
   Future<List<Conversation>> build() {
     return ref.read(messageRepositoryProvider).listConversations();
   }
 }
 
-final conversationsProvider =
-    AsyncNotifierProvider.autoDispose<ConversationsNotifier, List<Conversation>>(
-        ConversationsNotifier.new);
+final conversationsProvider = AsyncNotifierProvider.autoDispose<
+    ConversationsNotifier, List<Conversation>>(ConversationsNotifier.new);
 
 // 会話画面の状態(引数は相手のユーザーID)
 class ChatNotifier extends PagedNotifier<Message, String> {

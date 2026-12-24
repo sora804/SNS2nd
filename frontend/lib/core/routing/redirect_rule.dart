@@ -6,7 +6,6 @@ import '../session/session_notifier.dart';
 // @param location String: 今のパス
 // @return String?: 移動先のパス。移動不要なら null
 String? resolveRedirect(SessionState session, String location) {
-
   // 状態確認中は待機画面に留める
   if (session == SessionState.unknown) {
     return location == splashRoute ? null : splashRoute;

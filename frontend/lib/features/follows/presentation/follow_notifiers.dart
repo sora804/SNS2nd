@@ -24,10 +24,12 @@ class FollowersListNotifier extends PagedNotifier<User, String> {
 }
 
 final followingListProvider = AsyncNotifierProvider.autoDispose
-    .family<FollowingListNotifier, PagedState<User>, String>(FollowingListNotifier.new);
+    .family<FollowingListNotifier, PagedState<User>, String>(
+        FollowingListNotifier.new);
 
 final followersListProvider = AsyncNotifierProvider.autoDispose
-    .family<FollowersListNotifier, PagedState<User>, String>(FollowersListNotifier.new);
+    .family<FollowersListNotifier, PagedState<User>, String>(
+        FollowersListNotifier.new);
 
 // フォロー・フォロー解除の操作(プロフィール画面用)
 class FollowActionNotifier extends Notifier<void> {
@@ -59,4 +61,5 @@ class FollowActionNotifier extends Notifier<void> {
   }
 }
 
-final followActionProvider = NotifierProvider<FollowActionNotifier, void>(FollowActionNotifier.new);
+final followActionProvider =
+    NotifierProvider<FollowActionNotifier, void>(FollowActionNotifier.new);

@@ -11,7 +11,8 @@ import '../fakes.dart';
 final timeline = timelineProvider(NoArg.none);
 
 ProviderContainer buildContainer(FakePostRepository repository) {
-  final container = ProviderContainer(overrides: [postRepositoryProvider.overrideWithValue(repository)]);
+  final container = ProviderContainer(
+      overrides: [postRepositoryProvider.overrideWithValue(repository)]);
   addTearDown(container.dispose);
   container.listen(timeline, (_, __) {});
   return container;
@@ -47,7 +48,9 @@ void main() {
   });
 
   test('load_more_does_nothing_on_last_page', () async {
-    final repository = FakePostRepository(pages: [PageResult(items: [makePost('p1')])]);
+    final repository = FakePostRepository(pages: [
+      PageResult(items: [makePost('p1')])
+    ]);
     final container = buildContainer(repository);
     await container.read(timeline.future);
 
@@ -65,11 +68,15 @@ void main() {
   });
 
   test('toggle_reaction_updates_item_in_list', () async {
-    final repository = FakePostRepository(pages: [PageResult(items: [makePost('p1', count: 2)])]);
+    final repository = FakePostRepository(pages: [
+      PageResult(items: [makePost('p1', count: 2)])
+    ]);
     final container = buildContainer(repository);
     final state = await container.read(timeline.future);
 
-    final error = await container.read(timeline.notifier).toggleReaction(state.items.single);
+    final error = await container
+        .read(timeline.notifier)
+        .toggleReaction(state.items.single);
 
     final updated = container.read(timeline).requireValue.items.single;
     expect(error, isNull);
@@ -79,13 +86,17 @@ void main() {
 
   test('toggle_reaction_removes_post_from_list_on_not_found', () async {
     final repository = FakePostRepository(
-      pages: [PageResult(items: [makePost('p1')])],
+      pages: [
+        PageResult(items: [makePost('p1')])
+      ],
       error: const AppError(AppErrorKind.notFound, 'gone'),
     );
     final container = buildContainer(repository);
     final state = await container.read(timeline.future);
 
-    final error = await container.read(timeline.notifier).toggleReaction(state.items.single);
+    final error = await container
+        .read(timeline.notifier)
+        .toggleReaction(state.items.single);
 
     expect(error?.kind, AppErrorKind.notFound);
     expect(container.read(timeline).requireValue.items, isEmpty);
@@ -93,13 +104,17 @@ void main() {
 
   test('toggle_reaction_keeps_list_on_other_errors', () async {
     final repository = FakePostRepository(
-      pages: [PageResult(items: [makePost('p1')])],
+      pages: [
+        PageResult(items: [makePost('p1')])
+      ],
       error: const AppError(AppErrorKind.network, 'x'),
     );
     final container = buildContainer(repository);
     final state = await container.read(timeline.future);
 
-    final error = await container.read(timeline.notifier).toggleReaction(state.items.single);
+    final error = await container
+        .read(timeline.notifier)
+        .toggleReaction(state.items.single);
 
     expect(error?.kind, AppErrorKind.network);
     expect(container.read(timeline).requireValue.items, hasLength(1));

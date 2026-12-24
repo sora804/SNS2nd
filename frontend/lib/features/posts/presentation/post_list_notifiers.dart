@@ -15,7 +15,8 @@ abstract class PostListNotifier<A> extends PagedNotifier<Post, A> {
   // @return Future<AppError?>: 成功なら null、失敗ならそのエラー
   Future<AppError?> toggleReaction(Post post) async {
     try {
-      final updated = await applyReactionToggle(ref.read(postRepositoryProvider), post);
+      final updated =
+          await applyReactionToggle(ref.read(postRepositoryProvider), post);
       replaceItem((item) => item.id == post.id, (_) => updated);
       return null;
     } on AppError catch (error) {

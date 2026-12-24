@@ -6,7 +6,8 @@ import 'package:sns_app/features/posts/presentation/post_create_notifier.dart';
 
 import '../fakes.dart';
 
-ProviderContainer buildContainer(FakePostRepository repository, {String? pickedPath}) {
+ProviderContainer buildContainer(FakePostRepository repository,
+    {String? pickedPath}) {
   final container = ProviderContainer(overrides: [
     postRepositoryProvider.overrideWithValue(repository),
     photoPickerProvider.overrideWithValue(FakePhotoPicker(pickedPath)),
@@ -50,7 +51,8 @@ void main() {
   });
 
   test('submit_keeps_error_and_photo_when_api_rejects', () async {
-    final repository = FakePostRepository(error: const AppError(AppErrorKind.invalidInput, 'empty'));
+    final repository = FakePostRepository(
+        error: const AppError(AppErrorKind.invalidInput, 'empty'));
     final container = buildContainer(repository);
 
     await container.read(postCreateProvider.notifier).submit('', null);

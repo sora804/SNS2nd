@@ -19,7 +19,9 @@ Widget buildScreen(FakePostRepository repository) {
 
 void main() {
   testWidgets('shows_posts_from_repository', (tester) async {
-    final repository = FakePostRepository(pages: [PageResult(items: [makePost('p1')])]);
+    final repository = FakePostRepository(pages: [
+      PageResult(items: [makePost('p1')])
+    ]);
 
     await tester.pumpWidget(buildScreen(repository));
     await tester.pumpAndSettle();
@@ -36,7 +38,9 @@ void main() {
   });
 
   testWidgets('tapping_reaction_button_increments_count', (tester) async {
-    final repository = FakePostRepository(pages: [PageResult(items: [makePost('p1', count: 2)])]);
+    final repository = FakePostRepository(pages: [
+      PageResult(items: [makePost('p1', count: 2)])
+    ]);
     await tester.pumpWidget(buildScreen(repository));
     await tester.pumpAndSettle();
 
@@ -49,7 +53,9 @@ void main() {
 
   testWidgets('shows_snack_bar_when_reaction_fails', (tester) async {
     final repository = FakePostRepository(
-      pages: [PageResult(items: [makePost('p1')])],
+      pages: [
+        PageResult(items: [makePost('p1')])
+      ],
       error: const AppError(AppErrorKind.forbidden, 'x'),
     );
     await tester.pumpWidget(buildScreen(repository));

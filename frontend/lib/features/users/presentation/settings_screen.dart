@@ -26,7 +26,8 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text(settingsTitle)),
       body: userState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorView(error: error, onRetry: () => ref.invalidate(currentUserProvider)),
+        error: (error, _) => ErrorView(
+            error: error, onRetry: () => ref.invalidate(currentUserProvider)),
         data: (user) => _SettingsForm(user: user),
       ),
     );
@@ -50,7 +51,8 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   @override
   void initState() {
     super.initState();
-    _displayNameController = TextEditingController(text: widget.user.displayName);
+    _displayNameController =
+        TextEditingController(text: widget.user.displayName);
     _bioController = TextEditingController(text: widget.user.bio ?? '');
   }
 
@@ -67,13 +69,15 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
       displayName: _displayNameController.text,
       bio: _bioController.text,
     );
-    final error = await ref.read(currentUserProvider.notifier).updateProfile(input);
+    final error =
+        await ref.read(currentUserProvider.notifier).updateProfile(input);
     if (!mounted) {
       return;
     }
     setState(() => _fieldError = error?.message);
     final message = error == null ? savedMessage : buildErrorMessage(error);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -83,7 +87,8 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
       children: [
         TextField(
           controller: _displayNameController,
-          decoration: InputDecoration(labelText: displayNameLabel, errorText: _fieldError),
+          decoration: InputDecoration(
+              labelText: displayNameLabel, errorText: _fieldError),
         ),
         TextField(
           controller: _bioController,

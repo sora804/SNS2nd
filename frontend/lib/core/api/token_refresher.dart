@@ -27,7 +27,6 @@ class TokenRefresher {
   // @param usedAccessToken String?: 401になったリクエストで使ったアクセストークン
   // @return Future<String>: 新しいアクセストークン。更新できなければ unauthorized の AppError
   Future<String> refresh(String? usedAccessToken) {
-
     // 更新中なら、その結果を共有する
     final inFlight = _inFlight;
     if (inFlight != null) {
@@ -46,7 +45,6 @@ class TokenRefresher {
   // @param usedAccessToken String?: 401になったリクエストで使ったアクセストークン
   // @return Future<String>: 新しいアクセストークン
   Future<String> _refreshOnce(String? usedAccessToken) async {
-
     // 別の更新で既に入れ替わっていれば、保存済みのトークンをそのまま使う
     final currentAccessToken = await _tokenStorage.readAccessToken();
     if (currentAccessToken != null && currentAccessToken != usedAccessToken) {

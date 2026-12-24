@@ -13,7 +13,8 @@ final tokenRefresherProvider = Provider<TokenRefresher>((ref) {
   final plainDio = createBaseDio();
   return TokenRefresher(
     tokenStorage: ref.watch(tokenStorageProvider),
-    requestRefresh: (refreshToken) => requestTokenRefresh(plainDio, refreshToken),
+    requestRefresh: (refreshToken) =>
+        requestTokenRefresh(plainDio, refreshToken),
     onSessionExpired: () => ref.read(sessionProvider.notifier).markLoggedOut(),
   );
 });

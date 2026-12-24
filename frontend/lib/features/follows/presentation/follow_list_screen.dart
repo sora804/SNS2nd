@@ -10,7 +10,8 @@ const String followersTitle = 'フォロワー';
 
 // フォロー中 / フォロワーの一覧画面
 class FollowListScreen extends ConsumerWidget {
-  const FollowListScreen({required this.userId, required this.showFollowers, super.key});
+  const FollowListScreen(
+      {required this.userId, required this.showFollowers, super.key});
 
   final String userId;
   // true ならフォロワー、false ならフォロー中
@@ -18,14 +19,17 @@ class FollowListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = showFollowers ? followersListProvider(userId) : followingListProvider(userId);
+    final provider = showFollowers
+        ? followersListProvider(userId)
+        : followingListProvider(userId);
     final state = ref.watch(provider);
     final notifier = showFollowers
         ? ref.read(followersListProvider(userId).notifier)
         : ref.read(followingListProvider(userId).notifier);
 
     return Scaffold(
-      appBar: AppBar(title: Text(showFollowers ? followersTitle : followingTitle)),
+      appBar:
+          AppBar(title: Text(showFollowers ? followersTitle : followingTitle)),
       body: PagedListView(
         state: state,
         onLoadMore: notifier.loadMore,

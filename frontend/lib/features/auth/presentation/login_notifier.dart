@@ -19,9 +19,9 @@ class LoginNotifier extends AutoDisposeAsyncNotifier<void> {
   // 実際のログイン処理
   // @return Future<void>: なし
   Future<void> _loginOnce() async {
-
     // GoogleのIDトークンを得る。取り消されたら何もしない
-    final idToken = await ref.read(googleIdTokenProviderProvider).fetchIdToken();
+    final idToken =
+        await ref.read(googleIdTokenProviderProvider).fetchIdToken();
     if (idToken == null) {
       return;
     }

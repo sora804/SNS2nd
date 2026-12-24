@@ -61,12 +61,16 @@ class PagedListView<T> extends StatelessWidget {
   // 末尾の表示を作る
   Widget _buildFooter(PagedState<T> paged, bool isEmpty) {
     if (isEmpty) {
-      return const Padding(padding: EdgeInsets.all(16), child: Center(child: Text(emptyListText)));
+      return const Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: Text(emptyListText)));
     }
     if (paged.loadMoreError != null) {
       return TextButton(onPressed: onLoadMore, child: const Text(retryLabel));
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => onLoadMore());
-    return const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()));
+    return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(child: CircularProgressIndicator()));
   }
 }

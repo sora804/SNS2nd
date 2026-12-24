@@ -13,5 +13,6 @@ abstract class AuthRepository {
 
 // 実装は app.dart で override する
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => throw UnimplementedError('authRepositoryProvider must be overridden'),
+  (ref) =>
+      throw UnimplementedError('authRepositoryProvider must be overridden'),
 );

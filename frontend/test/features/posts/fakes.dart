@@ -6,9 +6,14 @@ import 'package:sns_app/features/posts/domain/post.dart';
 import 'package:sns_app/features/posts/domain/post_repository.dart';
 import 'package:sns_app/features/users/domain/user.dart';
 
-User makeUser(String id) => User(id: id, displayName: 'user-$id', createdAt: DateTime.utc(2026, 1, 1));
+User makeUser(String id) =>
+    User(id: id, displayName: 'user-$id', createdAt: DateTime.utc(2026, 1, 1));
 
-Post makePost(String id, {String authorId = 'u1', bool reacted = false, int count = 2, DateTime? createdAt}) {
+Post makePost(String id,
+    {String authorId = 'u1',
+    bool reacted = false,
+    int count = 2,
+    DateTime? createdAt}) {
   return Post(
     id: id,
     author: makeUser(authorId),
@@ -21,7 +26,11 @@ Post makePost(String id, {String authorId = 'u1', bool reacted = false, int coun
 
 // 投稿リポジトリのフェイク。pages を呼ばれた順に返し、error があれば該当操作で投げる
 class FakePostRepository implements PostRepository {
-  FakePostRepository({List<PageResult<Post>>? pages, this.error, this.deleteError, this.postToGet})
+  FakePostRepository(
+      {List<PageResult<Post>>? pages,
+      this.error,
+      this.deleteError,
+      this.postToGet})
       : pages = pages ?? [const PageResult(items: [])];
 
   final List<PageResult<Post>> pages;
@@ -50,13 +59,17 @@ class FakePostRepository implements PostRepository {
   }
 
   @override
-  Future<PageResult<Post>> getTimeline(PageQuery query) async => _nextPage(query);
+  Future<PageResult<Post>> getTimeline(PageQuery query) async =>
+      _nextPage(query);
 
   @override
-  Future<PageResult<Post>> listReplies(String postId, PageQuery query) async => _nextPage(query);
+  Future<PageResult<Post>> listReplies(String postId, PageQuery query) async =>
+      _nextPage(query);
 
   @override
-  Future<PageResult<Post>> listUserPosts(String userId, PageQuery query) async => _nextPage(query);
+  Future<PageResult<Post>> listUserPosts(
+          String userId, PageQuery query) async =>
+      _nextPage(query);
 
   @override
   Future<Post> createPost(PostInput input) async {

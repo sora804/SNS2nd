@@ -20,20 +20,27 @@ void main() {
   });
 
   test('request_throws_unauthorized_on_401', () async {
-    final dio = Dio()..httpClientAdapter = ScriptedAdapter([errorResponse(401, 'unauthorized')]);
+    final dio = Dio()
+      ..httpClientAdapter =
+          ScriptedAdapter([errorResponse(401, 'unauthorized')]);
 
     await expectLater(
       requestTokenRefresh(dio, 'r1'),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
+      throwsA(isA<AppError>()
+          .having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
     );
   });
 
   test('request_throws_unknown_on_malformed_success_body', () async {
-    final dio = Dio()..httpClientAdapter = ScriptedAdapter([const FakeResponse(200, {'x': 1})]);
+    final dio = Dio()
+      ..httpClientAdapter = ScriptedAdapter([
+        const FakeResponse(200, {'x': 1})
+      ]);
 
     await expectLater(
       requestTokenRefresh(dio, 'r1'),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unknown)),
+      throwsA(
+          isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unknown)),
     );
   });
 }

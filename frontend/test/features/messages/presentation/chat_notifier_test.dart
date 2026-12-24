@@ -7,7 +7,8 @@ import 'package:sns_app/features/messages/presentation/message_notifiers.dart';
 import '../fakes.dart';
 
 ProviderContainer buildContainer(FakeMessageRepository repository) {
-  final container = ProviderContainer(overrides: [messageRepositoryProvider.overrideWithValue(repository)]);
+  final container = ProviderContainer(
+      overrides: [messageRepositoryProvider.overrideWithValue(repository)]);
   addTearDown(container.dispose);
   container.listen(chatProvider('peer'), (_, __) {});
   return container;
@@ -15,7 +16,8 @@ ProviderContainer buildContainer(FakeMessageRepository repository) {
 
 void main() {
   test('build_loads_messages_with_peer', () async {
-    final container = buildContainer(FakeMessageRepository(messages: [makeMessage('m1')]));
+    final container =
+        buildContainer(FakeMessageRepository(messages: [makeMessage('m1')]));
 
     final state = await container.read(chatProvider('peer').future);
 
@@ -27,14 +29,16 @@ void main() {
     final container = buildContainer(repository);
     await container.read(chatProvider('peer').future);
 
-    final error = await container.read(chatProvider('peer').notifier).send('hello');
+    final error =
+        await container.read(chatProvider('peer').notifier).send('hello');
 
     expect(error, isNull);
     expect(repository.sentBodies, ['hello']);
   });
 
   test('send_returns_invalid_input_error_on_failure', () async {
-    final repository = FakeMessageRepository(error: const AppError(AppErrorKind.invalidInput, 'empty'));
+    final repository = FakeMessageRepository(
+        error: const AppError(AppErrorKind.invalidInput, 'empty'));
     final container = buildContainer(repository);
     await container.read(chatProvider('peer').future);
 
@@ -44,14 +48,22 @@ void main() {
   });
 
   test('delete_message_removes_it_from_list', () async {
-    final repository = FakeMessageRepository(messages: [makeMessage('m1'), makeMessage('m2')]);
+    final repository =
+        FakeMessageRepository(messages: [makeMessage('m1'), makeMessage('m2')]);
     final container = buildContainer(repository);
     await container.read(chatProvider('peer').future);
 
-    final error = await container.read(chatProvider('peer').notifier).deleteMessage('m1');
+    final error =
+        await container.read(chatProvider('peer').notifier).deleteMessage('m1');
 
     expect(error, isNull);
-    expect(container.read(chatProvider('peer')).requireValue.items.map((m) => m.id), ['m2']);
+    expect(
+        container
+            .read(chatProvider('peer'))
+            .requireValue
+            .items
+            .map((m) => m.id),
+        ['m2']);
   });
 
   test('delete_message_keeps_list_when_deletion_expired', () async {
@@ -62,10 +74,12 @@ void main() {
     final container = buildContainer(repository);
     await container.read(chatProvider('peer').future);
 
-    final error = await container.read(chatProvider('peer').notifier).deleteMessage('m1');
+    final error =
+        await container.read(chatProvider('peer').notifier).deleteMessage('m1');
 
     expect(error?.kind, AppErrorKind.deletionExpired);
-    expect(container.read(chatProvider('peer')).requireValue.items, hasLength(1));
+    expect(
+        container.read(chatProvider('peer')).requireValue.items, hasLength(1));
   });
 
   test('delete_message_removes_it_when_not_found', () async {

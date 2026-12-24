@@ -8,7 +8,8 @@ class FakeUserRepository implements UserRepository {
   final Object? error;
   final List<ProfileInput> updates = [];
 
-  User _user(String id, String name) => User(id: id, displayName: name, createdAt: DateTime.utc(2026, 1, 1));
+  User _user(String id, String name) =>
+      User(id: id, displayName: name, createdAt: DateTime.utc(2026, 1, 1));
 
   @override
   Future<User> getMe() async => _user('me', 'Me');

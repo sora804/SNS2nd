@@ -8,14 +8,18 @@ import 'package:sns_app/features/auth/data/api_auth_repository.dart';
 import '../../../core/fakes.dart';
 
 // フェイクを組み合わせた ApiAuthRepository を作る
-ApiAuthRepository buildRepository(ScriptedAdapter adapter, InMemoryTokenStorage storage) {
-  final dio = Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = adapter;
+ApiAuthRepository buildRepository(
+    ScriptedAdapter adapter, InMemoryTokenStorage storage) {
+  final dio = Dio(BaseOptions(baseUrl: 'http://test'))
+    ..httpClientAdapter = adapter;
   final refresher = TokenRefresher(
     tokenStorage: storage,
-    requestRefresh: (_) async => throw const AppError(AppErrorKind.unauthorized, 'x'),
+    requestRefresh: (_) async =>
+        throw const AppError(AppErrorKind.unauthorized, 'x'),
     onSessionExpired: () {},
   );
-  final client = ApiClient(dio: dio, tokenStorage: storage, tokenRefresher: refresher);
+  final client =
+      ApiClient(dio: dio, tokenStorage: storage, tokenRefresher: refresher);
   return ApiAuthRepository(client, storage);
 }
 
@@ -32,7 +36,8 @@ void main() {
     expect(tokens.accessToken, 'a1');
     expect(storage.refreshToken, 'r1');
     expect(adapter.requests.single.data, {'id_token': 'google-id-token'});
-    expect(adapter.requests.single.headers.containsKey('Authorization'), isFalse);
+    expect(
+        adapter.requests.single.headers.containsKey('Authorization'), isFalse);
   });
 
   test('login_throws_unauthorized_and_saves_nothing_on_401', () async {
@@ -44,20 +49,24 @@ void main() {
 
     await expectLater(
       repository.loginWithGoogle('bad'),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
+      throwsA(isA<AppError>()
+          .having((e) => e.kind, 'kind', AppErrorKind.unauthorized)),
     );
     expect(storage.accessToken, isNull);
   });
 
   test('login_throws_unknown_when_response_is_not_an_object', () async {
     final repository = buildRepository(
-      ScriptedAdapter([const FakeResponse(200, ['x'])]),
+      ScriptedAdapter([
+        const FakeResponse(200, ['x'])
+      ]),
       InMemoryTokenStorage(),
     );
 
     await expectLater(
       repository.loginWithGoogle('t'),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unknown)),
+      throwsA(
+          isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unknown)),
     );
   });
 

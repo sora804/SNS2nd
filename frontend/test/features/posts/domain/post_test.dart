@@ -12,7 +12,11 @@ void main() {
   });
 
   test('with_my_reaction_removes_one_from_count', () {
-    expect(makePost('p1', reacted: true, count: 2).withMyReaction(false).reactionCount, 1);
+    expect(
+        makePost('p1', reacted: true, count: 2)
+            .withMyReaction(false)
+            .reactionCount,
+        1);
   });
 
   test('with_my_reaction_is_unchanged_when_same_value', () {
@@ -37,7 +41,8 @@ void main() {
 
   test('apply_reaction_toggle_removes_when_reacted', () async {
     final repository = FakePostRepository();
-    final updated = await applyReactionToggle(repository, makePost('p1', reacted: true));
+    final updated =
+        await applyReactionToggle(repository, makePost('p1', reacted: true));
     expect(repository.reactionsRemoved, ['p1']);
     expect(updated.myReaction, isFalse);
   });

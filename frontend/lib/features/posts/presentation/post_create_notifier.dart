@@ -46,7 +46,6 @@ class PostCreateNotifier extends AutoDisposeNotifier<PostCreateState> {
   // @param parentId String?: 返信先の投稿ID。通常の投稿なら null
   // @return Future<void>: なし(結果は state に入る)
   Future<void> submit(String body, String? parentId) async {
-
     // 送信中にする
     final photoPath = state.photoPath;
     state = PostCreateState(photoPath: photoPath, isSubmitting: true);
@@ -54,8 +53,11 @@ class PostCreateNotifier extends AutoDisposeNotifier<PostCreateState> {
     // 写真→投稿の順に送る。失敗したら写真は残したままエラーを持つ
     final repository = ref.read(postRepositoryProvider);
     try {
-      final photoId = photoPath == null ? null : await repository.uploadPhoto(PhotoInput(path: photoPath));
-      await repository.createPost(PostInput(body: body, photoId: photoId, parentId: parentId));
+      final photoId = photoPath == null
+          ? null
+          : await repository.uploadPhoto(PhotoInput(path: photoPath));
+      await repository.createPost(
+          PostInput(body: body, photoId: photoId, parentId: parentId));
     } on AppError catch (error) {
       state = PostCreateState(photoPath: photoPath, error: error);
       return;
@@ -70,4 +72,5 @@ class PostCreateNotifier extends AutoDisposeNotifier<PostCreateState> {
 }
 
 final postCreateProvider =
-    NotifierProvider.autoDispose<PostCreateNotifier, PostCreateState>(PostCreateNotifier.new);
+    NotifierProvider.autoDispose<PostCreateNotifier, PostCreateState>(
+        PostCreateNotifier.new);

@@ -16,7 +16,8 @@ Map<String, dynamic> asJsonObject(Object? body) {
 // @param rawItems Object?: 配列のはずの値
 // @param parseItem T Function(Map<String, dynamic>): 1件の変換関数
 // @return List<T>: 変換結果。配列でなければ AppError(unknown)
-List<T> parseObjectList<T>(Object? rawItems, T Function(Map<String, dynamic>) parseItem) {
+List<T> parseObjectList<T>(
+    Object? rawItems, T Function(Map<String, dynamic>) parseItem) {
   if (rawItems is! List) {
     throw const AppError(AppErrorKind.unknown, _invalidBodyMessage);
   }

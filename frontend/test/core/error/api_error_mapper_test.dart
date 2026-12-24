@@ -9,7 +9,8 @@ DioException badResponse(Object? body) {
   return DioException(
     requestOptions: options,
     type: DioExceptionType.badResponse,
-    response: Response<Object?>(requestOptions: options, statusCode: 400, data: body),
+    response:
+        Response<Object?>(requestOptions: options, statusCode: 400, data: body),
   );
 }
 
@@ -41,11 +42,13 @@ void main() {
     });
 
     test('maps_body_without_error_key_to_unknown', () {
-      expect(mapDioException(badResponse({'detail': 'x'})).kind, AppErrorKind.unknown);
+      expect(mapDioException(badResponse({'detail': 'x'})).kind,
+          AppErrorKind.unknown);
     });
 
     test('maps_non_json_body_to_unknown', () {
-      expect(mapDioException(badResponse('plain text')).kind, AppErrorKind.unknown);
+      expect(mapDioException(badResponse('plain text')).kind,
+          AppErrorKind.unknown);
     });
 
     for (final type in [
@@ -55,7 +58,8 @@ void main() {
       DioExceptionType.connectionError,
     ]) {
       test('maps_${type.name}_to_network', () {
-        final exception = DioException(requestOptions: RequestOptions(path: '/x'), type: type);
+        final exception = DioException(
+            requestOptions: RequestOptions(path: '/x'), type: type);
         expect(mapDioException(exception).kind, AppErrorKind.network);
       });
     }

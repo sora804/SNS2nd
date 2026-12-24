@@ -20,19 +20,22 @@ void main() {
   });
 
   test('page_result_next_cursor_null_means_last_page', () {
-    final page = PageResult.fromJson({'items': [], 'next_cursor': null}, parseId);
+    final page =
+        PageResult.fromJson({'items': [], 'next_cursor': null}, parseId);
     expect(page.nextCursor, isNull);
   });
 
   test('page_result_throws_unknown_when_items_missing', () {
     expect(
       () => PageResult.fromJson({'next_cursor': null}, parseId),
-      throwsA(isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unknown)),
+      throwsA(
+          isA<AppError>().having((e) => e.kind, 'kind', AppErrorKind.unknown)),
     );
   });
 
   test('page_query_includes_cursor_only_when_given', () {
     expect(const PageQuery().toQueryParameters(), {'limit': pageLimitMax});
-    expect(const PageQuery(cursor: 'c').toQueryParameters(), {'limit': pageLimitMax, 'cursor': 'c'});
+    expect(const PageQuery(cursor: 'c').toQueryParameters(),
+        {'limit': pageLimitMax, 'cursor': 'c'});
   });
 }

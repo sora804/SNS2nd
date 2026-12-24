@@ -17,7 +17,8 @@ Widget buildScreen(FakeUserRepository users, FakeAuthRepository auth) {
     overrides: [
       userRepositoryProvider.overrideWithValue(users),
       authRepositoryProvider.overrideWithValue(auth),
-      tokenStorageProvider.overrideWithValue(InMemoryTokenStorage(refreshToken: 'r1')),
+      tokenStorageProvider
+          .overrideWithValue(InMemoryTokenStorage(refreshToken: 'r1')),
     ],
     child: const MaterialApp(home: SettingsScreen()),
   );
@@ -41,8 +42,10 @@ void main() {
     expect(find.text(savedMessage), findsOneWidget);
   });
 
-  testWidgets('shows_server_message_near_field_on_invalid_input', (tester) async {
-    final users = FakeUserRepository(error: const AppError(AppErrorKind.invalidInput, 'name is empty'));
+  testWidgets('shows_server_message_near_field_on_invalid_input',
+      (tester) async {
+    final users = FakeUserRepository(
+        error: const AppError(AppErrorKind.invalidInput, 'name is empty'));
     await pumpLoggedIn(tester, buildScreen(users, FakeAuthRepository()));
 
     await tester.tap(find.text(saveLabel));
@@ -52,8 +55,10 @@ void main() {
   });
 
   testWidgets('logout_marks_session_logged_out', (tester) async {
-    await pumpLoggedIn(tester, buildScreen(FakeUserRepository(), FakeAuthRepository()));
-    final container = ProviderScope.containerOf(tester.element(find.byType(SettingsScreen)));
+    await pumpLoggedIn(
+        tester, buildScreen(FakeUserRepository(), FakeAuthRepository()));
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(SettingsScreen)));
     container.read(sessionProvider.notifier).markLoggedIn();
 
     await tester.tap(find.text(logoutLabel));

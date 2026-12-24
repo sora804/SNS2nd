@@ -13,12 +13,14 @@ class ApiFollowRepository implements FollowRepository {
 
   @override
   Future<void> follow(String userId) async {
-    await _apiClient.send(ApiRequest(method: 'PUT', path: '/users/$userId/follow'));
+    await _apiClient
+        .send(ApiRequest(method: 'PUT', path: '/users/$userId/follow'));
   }
 
   @override
   Future<void> unfollow(String userId) async {
-    await _apiClient.send(ApiRequest(method: 'DELETE', path: '/users/$userId/follow'));
+    await _apiClient
+        .send(ApiRequest(method: 'DELETE', path: '/users/$userId/follow'));
   }
 
   @override

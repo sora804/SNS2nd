@@ -38,7 +38,8 @@ class ProfileScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text(profileTitle)),
       body: userState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorView(error: error, onRetry: () => ref.invalidate(userProvider(userId))),
+        error: (error, _) => ErrorView(
+            error: error, onRetry: () => ref.invalidate(userProvider(userId))),
         data: (user) => PostListView(
           state: ref.watch(userPostsProvider(userId)),
           onLoadMore: postsNotifier.loadMore,
@@ -69,7 +70,8 @@ class _ProfileHeader extends ConsumerWidget {
       return;
     }
     final message = error == null ? successMessage : buildErrorMessage(error);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -100,12 +102,13 @@ class _ProfileHeader extends ConsumerWidget {
                 ),
               if (!isMe) ...[
                 ElevatedButton(
-                  onPressed: () => _runFollowAction(context, () => followAction.follow(user.id), followedMessage),
+                  onPressed: () => _runFollowAction(context,
+                      () => followAction.follow(user.id), followedMessage),
                   child: const Text(followLabel),
                 ),
                 OutlinedButton(
-                  onPressed: () =>
-                      _runFollowAction(context, () => followAction.unfollow(user.id), unfollowedMessage),
+                  onPressed: () => _runFollowAction(context,
+                      () => followAction.unfollow(user.id), unfollowedMessage),
                   child: const Text(unfollowLabel),
                 ),
                 TextButton(

@@ -35,7 +35,9 @@ class PostDetailScreen extends ConsumerWidget {
       ),
       body: postState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorView(error: error, onRetry: () => ref.invalidate(postDetailProvider(postId))),
+        error: (error, _) => ErrorView(
+            error: error,
+            onRetry: () => ref.invalidate(postDetailProvider(postId))),
         data: (post) => PostListView(
           state: ref.watch(repliesProvider(postId)),
           onLoadMore: repliesNotifier.loadMore,
@@ -56,11 +58,13 @@ class _PostHeader extends ConsumerWidget {
 
   // リアクションを付け外しする。失敗はスナックバーで表示する
   Future<void> _toggleReaction(BuildContext context, WidgetRef ref) async {
-    final error = await ref.read(postDetailProvider(post.id).notifier).toggleReaction();
+    final error =
+        await ref.read(postDetailProvider(post.id).notifier).toggleReaction();
     if (error == null || !context.mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(buildErrorMessage(error))));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(buildErrorMessage(error))));
   }
 
   // 削除する。成功したら戻る。失敗(409など)はスナックバーで表示する
@@ -73,7 +77,8 @@ class _PostHeader extends ConsumerWidget {
       context.pop();
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(buildErrorMessage(error))));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(buildErrorMessage(error))));
   }
 
   @override
@@ -89,9 +94,12 @@ class _PostHeader extends ConsumerWidget {
 
     return Column(
       children: [
-        PostTile(post: post, onToggleReaction: () => _toggleReaction(context, ref)),
+        PostTile(
+            post: post, onToggleReaction: () => _toggleReaction(context, ref)),
         if (canDelete)
-          TextButton(onPressed: () => _delete(context, ref), child: const Text(postDeleteLabel)),
+          TextButton(
+              onPressed: () => _delete(context, ref),
+              child: const Text(postDeleteLabel)),
       ],
     );
   }

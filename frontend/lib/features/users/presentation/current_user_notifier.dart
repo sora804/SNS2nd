@@ -33,7 +33,8 @@ class CurrentUserNotifier extends AsyncNotifier<User> {
   }
 }
 
-final currentUserProvider = AsyncNotifierProvider<CurrentUserNotifier, User>(CurrentUserNotifier.new);
+final currentUserProvider =
+    AsyncNotifierProvider<CurrentUserNotifier, User>(CurrentUserNotifier.new);
 
 // 指定ユーザーの取得(プロフィール画面用)
 final userProvider = FutureProvider.autoDispose.family<User, String>(
