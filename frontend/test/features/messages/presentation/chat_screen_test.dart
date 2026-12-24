@@ -6,7 +6,6 @@ import 'package:sns_app/core/time/now_provider.dart';
 import 'package:sns_app/features/messages/domain/message_repository.dart';
 import 'package:sns_app/features/messages/presentation/chat_screen.dart';
 import 'package:sns_app/features/messages/presentation/conversations_screen.dart';
-import 'package:sns_app/features/messages/presentation/message_notifiers.dart';
 import 'package:sns_app/features/users/domain/user_repository.dart';
 
 import '../../../core/fakes.dart';

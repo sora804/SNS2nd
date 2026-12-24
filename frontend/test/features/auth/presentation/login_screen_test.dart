@@ -25,6 +25,8 @@ void main() {
   testWidgets('shows_login_button_and_calls_repository_on_tap', (tester) async {
     final repository = FakeAuthRepository();
     await tester.pumpWidget(buildScreen(repository));
+    // build()が非同期で、最初の1フレームは読み込み中になるため、初期化を待つ
+    await tester.pump();
 
     expect(find.text(loginButtonLabel), findsOneWidget);
     await tester.tap(find.text(loginButtonLabel));
@@ -38,6 +40,8 @@ void main() {
       error: const AppError(AppErrorKind.unauthorized, 'token rejected'),
     );
     await tester.pumpWidget(buildScreen(repository));
+    // build()が非同期で、最初の1フレームは読み込み中になるため、初期化を待つ
+    await tester.pump();
 
     await tester.tap(find.text(loginButtonLabel));
     await tester.pump();
@@ -52,6 +56,8 @@ void main() {
       error: const AppError(AppErrorKind.network, 'Network error'),
     );
     await tester.pumpWidget(buildScreen(repository));
+    // build()が非同期で、最初の1フレームは読み込み中になるため、初期化を待つ
+    await tester.pump();
 
     await tester.tap(find.text(loginButtonLabel));
     await tester.pump();
