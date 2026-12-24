@@ -54,6 +54,11 @@ class ScriptedAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+
+    // 本物のアダプタと同様に本文を最後まで読み、アップロード元ファイルのハンドルを解放する
+    // 理由: 読み捨てないと Windows で一時ファイルを削除できず、テストの後片付けが失敗する
+    await requestStream?.drain<void>();
+
     final response = _responses.removeAt(0);
     return ResponseBody.fromString(
       jsonEncode(response.body),
