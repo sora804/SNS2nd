@@ -1,0 +1,41 @@
+# frontend を一度だけ自動整形して develop に commit する、使い捨てのワークフロー。
+# 理由: この開発環境に Flutter SDK が無く、ローカルで dart format を実行できないため。
+# 整形後に、このファイルを削除すること（削除する push では、このワークフロー自体が無くなるので動かない）。
+name: Format frontend once
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - .github/workflows/format-frontend-once.yml
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format .
+      # 変更があるときだけ commit して develop に push する（GITHUB_TOKEN の push では、他のワークフローは再実行されない）
+      - name: Commit formatted files
+        working-directory: .
+        run: |
+          if git diff --quiet; then
+            echo "変更なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend
+          git commit -m "frontendをdart formatで整形"
+          git push origin HEAD:develop
