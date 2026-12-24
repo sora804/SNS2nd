@@ -1,116 +1,116 @@
 # How to develop
 
 ## Progress
-- Decision: build backend first up to the last feature (DM), and build frontend together afterwards (reason: screens depend on the API types, so building after the API is fixed means less rework)
-- backend: items 0 to 9 of the implementation order (foundation, authentication, user, post, photo, follow, thread, reaction, timeline, DM) are implemented. Unit tests and API integration tests pass
-- frontend: there is code in `frontend/` (made separately from the backend implementation. Its progress and tests are unchecked. This development environment has no Flutter SDK, so it cannot be run)
-- Unchecked or not yet created:
-  - Verification on PostgreSQL (tests run on in-memory SQLite. Reason: so tests do not depend on a DB server)
-  - `compose.yaml`, Dockerfile, CI (GitHub Actions)
-  - Settings of `ruff` and `mypy` are in `backend/pyproject.toml`. Running them in CI is not set up
+- Decision: build the backend first, all the way to the last feature (DM), and build the frontend together afterwards. Reason: screens depend on the API types, so building them once the API is settled means less rework
+- Backend: items 0 to 9 of the implementation order (foundation, authentication, user, post, photo, follow, thread, reaction, timeline, DM) are implemented. The unit tests and API integration tests pass
+- Frontend: there is code in `frontend/`. It was written separately from the backend work, and its progress and tests have not been checked. This development environment has no Flutter SDK, so the code cannot be run here
+- Not yet checked or not yet created:
+  - Verification on PostgreSQL (the tests run on in-memory SQLite, so that they do not depend on a DB server)
+  - `compose.yaml`, the Dockerfile, and CI (GitHub Actions)
+  - The `ruff` and `mypy` settings are in `backend/pyproject.toml`, but running them in CI is not set up
 
 
-## How to proceed with TDD
-Run the following cycle for each feature.
+## How to do TDD
+Repeat the following cycle for each feature.
 
-1. Red: Write a failing test first. Run it and confirm it fails (reason: confirm the test can really detect the problem)
+1. Red: Write a failing test first, run it, and confirm that it fails. Reason: this shows that the test can really detect the problem
 2. Green: Write the minimum code that makes the test pass
-3. Refactor: With the tests still passing, tidy up following the conventions in CLAUDE.md
+3. Refactor: Keeping the tests green, clean up the code according to the conventions in CLAUDE.md
 4. Move on to the next test
 
-### Granularity of one cycle
-- 1 test = 1 behavior. This matches 1 function = 1 purpose (CLAUDE.md)
+### Size of one cycle
+- One test checks one behavior, just as one function has one purpose (CLAUDE.md)
 - Always write both a success case and a failure case (CLAUDE.md)
-- It is fine to write the failure case first. Example: deleting after 24 hours is rejected
+- You may write the failure case first. Example: deleting after 24 hours is rejected
 
-### What to use
-- backend: pytest, Ruff (linter/formatter), mypy (type check)
-- frontend: `flutter test`, `flutter analyze` (`3techstack.md` says Flutter)
-- Run them with the `run-alltests` skill. Pass all tests before committing
+### Tools
+- Backend: pytest, Ruff (linter and formatter), mypy (type checker)
+- Frontend: `flutter test` and `flutter analyze` (the frontend is Flutter, as `3techstack.md` says)
+- Run them with the `run-alltests` skill. All tests must pass before you commit
 
-### Types of tests
-| Type | Target | When to use |
+### Kinds of tests
+| Kind | What it covers | When to use it |
 |---|---|---|
 | Unit | One function or class | Required for all code (quality in `1requirements.md`) |
-| Integration | API + DB | Per endpoint, three kinds: success, authorization error, nonexistent ID. Placed in `api/routers/*_test.py` (in-memory SQLite, only Google is a fake) |
-| E2E | A series of operations from the screen | Out of scope (tentative. Narrowing scope because this is a portfolio) |
+| Integration | API + DB | For each endpoint, three cases: success, authorization error, nonexistent ID. Placed in `api/routers/*_test.py` (in-memory SQLite; only Google is a fake) |
+| E2E | A full flow of operations from the screen | Out of scope (tentative; I keep the scope small because this is a portfolio) |
 
 ## Implementation order
-Follow the priority in `1requirements.md`. Do not change the order, because earlier layers are prerequisites for later ones.
+Follow the priority in `1requirements.md`. Do not change the order, because each feature depends on the ones before it.
 
 | Order | Feature | Test to write first (Red) |
 |---|---|---|
-| 1 | Authentication | A JWT is issued for a valid Google ID Token / an invalid or expired token gets 401 |
-| 2 | User | Can get own info / nonexistent ID gets 404 / cannot update another user's profile |
-| 3 | Post | Can create with text only / empty text is rejected / the author can delete within 24 hours / cannot delete after 24 hours or another user's post |
-| 4 | Photo | Can upload an image and attach it to a post / wrong format or size is rejected |
-| 5 | Follow | Can follow / double follow is idempotent / following yourself is rejected / can unfollow |
-| 6 | Thread | Can reply by specifying `parent_id` / nonexistent parent gets 404 / can get the list of replies |
-| 7 | Reaction | Can add / adding twice to the same post stays as one (idempotent) / can remove |
-| 8 | Timeline | Only posts from followed users / replies do not appear / can get the next page with the cursor |
-| 9 | DM | Can send / can get the conversation list / non-parties cannot view / cannot delete after 24 hours |
+| 1 | Authentication | A valid Google ID Token gives a JWT / an invalid or expired token gets 401 |
+| 2 | User | You can get your own info / a nonexistent ID gets 404 / you cannot update another user's profile |
+| 3 | Post | You can post with text only / empty text is rejected / the author can delete within 24 hours / deleting after 24 hours, or deleting another user's post, is rejected |
+| 4 | Photo | You can upload an image and attach it to a post / a wrong format or size is rejected |
+| 5 | Follow | You can follow / following twice has no extra effect (idempotent) / following yourself is rejected / you can unfollow |
+| 6 | Thread | You can reply by giving `parent_id` / a nonexistent parent gets 404 / you can get the list of replies |
+| 7 | Reaction | You can add one / adding twice to the same post still leaves one (idempotent) / you can remove it |
+| 8 | Timeline | Only posts from followed users appear / replies do not appear / the cursor gives the next page |
+| 9 | DM | You can send / you can get the conversation list / people outside the conversation cannot view it / deleting after 24 hours is rejected |
 
-### Order of writing within each feature
-1. Unit tests for domain rules (24-hour check, ban on self-follow, etc.) → implement
-2. Unit tests for DB operations → implement
-3. Integration tests for the API → implement the endpoint
-4. frontend screens (`flutter test`)
+### Order of work within each feature
+1. Unit tests for the domain rules (the 24-hour check, the ban on following yourself, and so on), then the implementation
+2. Unit tests for the DB operations, then the implementation
+3. Integration tests for the API, then the endpoint
+4. Frontend screens (`flutter test`)
 
-Reason: fixing the rules first lets the API and screen implementations depend on those rules, so lower layers are less likely to break.
+Reason: if the rules are fixed first, the API and the screens can rely on them, and the lower layers are less likely to break later.
 
 ## Units to implement
-Names are the class names in `4detail-design.md`. Run Red → Green → Refactor for each feature.
+The names are the class names in `4detail-design.md`. Run Red, Green, Refactor for each feature.
 
-### backend
+### Backend
 | Order | Feature | Units to implement |
 |---|---|---|
-| 0 | Foundation | `config.py`, DomainError, DB connection and test DB initialization |
+| 0 | Foundation | `config.py`, DomainError, DB connection and test DB setup |
 | 1 | Authentication | GoogleTokenVerifier (tested with a fake) → JwtIssuer → AuthService |
 | 2 | User | UserRepository → UserService |
 | 3 | Post | DeletionPolicy → PostRepository → PostService |
 | 4 | Photo | PhotoRules → PhotoStorage → PhotoService |
 | 5 | Follow | FollowPolicy → FollowService |
-| 6 | Thread | parent_id in PostService, list_replies |
+| 6 | Thread | `parent_id` in PostService, `list_replies` |
 | 7 | Reaction | ReactionService |
 | 8 | Timeline | TimelineService |
 | 9 | DM | Reuse DeletionPolicy → MessageService |
 
-- Reason for putting the foundation at 0: all later features use it
-- Reason for putting authentication first: all other APIs require authentication (priority 1 in `1requirements.md`)
-- For each feature, confirm the dependency-rule check test passes before moving on
+- The foundation is number 0 because every later feature uses it
+- Authentication comes first because every other API requires it (priority 1 in `1requirements.md`)
+- For each feature, check that the dependency-rule test passes before moving on
 
-### frontend
-Build after the matching backend API passes its integration tests (reason: screens depend on the API types).
+### Frontend
+Build a feature after its backend API passes the integration tests. Reason: screens depend on the API types.
 
 | Order | Feature | Units to implement |
 |---|---|---|
 | 0 | Foundation | config, AppError, ApiClient, TokenStorage, TokenRefresher |
-| 1 | Authentication | AuthRepository → login screen (including the move to the login screen on 401) |
+| 1 | Authentication | AuthRepository → login screen (including the redirect to the login screen on 401) |
 | 2 | User | UserRepository → profile and settings screens |
 | 3 | Post and photo | PostRepository → post creation screen |
 | 4 | Follow | FollowRepository → following and followers lists |
-| 5 | Thread, reaction, timeline | Post detail, timeline screen (fetch the next page with the cursor) |
+| 5 | Thread, reaction, timeline | Post detail and timeline screens (the next page is fetched with the cursor) |
 | 6 | DM | MessageRepository → DM list and conversation screens |
 
-- For each feature, go in this order: repository (unit test with a fake ApiClient) → Notifier → screen
+- For each feature, work in this order: repository (unit-tested with a fake ApiClient) → Notifier → screen
 
-## Conventions when writing tests
-- Name test files `<name of the file under test>_test.py` and put them in the same directory as the file under test (CLAUDE.md)
-- Name tests by the expected behavior. Example: `test_delete_post_rejects_after_24_hours`
-- Do not use Japanese in names. Comments are in Japanese (CLAUDE.md)
-- Make numbers such as 24 hours constants. Use the same constants in tests (reason: follow value changes)
-- Do not make time depend on the current time; pass it as an argument (reason: the 24-hour boundary can be reproduced in tests)
-- Replace external services (Google authentication) with fakes in tests. Do not call the real ones
-- Reset the DB to its initial state for each test (reason: avoid tests affecting each other)
+## Rules for writing tests
+- Name a test file `<name of the file under test>_test.py` and put it in the same directory as the file under test (CLAUDE.md)
+- Name each test after the behavior it expects. Example: `test_delete_post_rejects_after_24_hours`
+- Do not use Japanese in names. Comments are written in Japanese (CLAUDE.md)
+- Put numbers such as 24 hours in constants, and use the same constants in the tests. Reason: the tests then follow any change of the value
+- Do not let tests depend on the real current time; pass the time in as an argument. Reason: this lets the tests reproduce the 24-hour boundary
+- Replace external services (Google authentication) with fakes in tests. Never call the real ones
+- Reset the DB to its initial state for every test. Reason: tests must not affect each other
 
-## Checks before commit
-- `ruff check` / `ruff format --check` pass
+## Checks before committing
+- `ruff check` and `ruff format --check` pass
 - `mypy` passes
 - All tests pass
 - New or changed code has tests
-- No secrets are included ("Things forbidden to push to GitHub" in `2system-design.md`)
+- No secrets are included (see "Things forbidden to push to GitHub" in `2system-design.md`)
 
 ## Decisions
-- E2E: not included ("Types of tests" above)
-- When a reaction is added twice: do nothing (idempotent. `2system-design.md`)
-- Coverage: 80% for backend, decide for frontend after measuring (CI section of `2system-design.md`)
+- E2E: not included (see "Kinds of tests" above)
+- When a reaction is added twice: do nothing (idempotent. See `2system-design.md`)
+- Coverage: 80% for the backend; for the frontend, decide after measuring (see the CI section of `2system-design.md`)

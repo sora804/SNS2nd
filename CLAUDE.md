@@ -73,3 +73,5 @@ Do not push directly to main (even if instructed, go through develop).
 
 # What should Claude watch?
 Watch docs-EN not docs-JA
+Write docs-EN so that a person can read it: natural, plain English, not a word-for-word translation of docs-JA. Keep the meaning, the structure, and the reasons the same as docs-JA.
+Reason: docs-EN is read by people, and a literal translation is hard to follow.

@@ -1,17 +1,17 @@
-# Language & framework
+# Languages and frameworks
 
-## frontend
-flutter
-- State management: Riverpod (reason: dependencies are easy to swap in tests)
-- Routing: go_router (reason: provided by the Flutter team)
-- HTTP client: dio (reason: common handling can be plugged in. Used for token refresh on 401)
+## Frontend
+Flutter
+- State management: Riverpod (reason: dependencies are easy to swap out in tests)
+- Routing: go_router (reason: it is maintained by the Flutter team)
+- HTTP client: dio (reason: shared handling can be plugged in; it is used to refresh the token on a 401)
 - Google login: google_sign_in
 - Token storage: flutter_secure_storage
 
-## backend
-python
-fastapi
-- ORM: SQLAlchemy (reason: many proven uses with PostgreSQL)
+## Backend
+Python
+FastAPI
+- ORM: SQLAlchemy (reason: it has a long track record with PostgreSQL)
 - Tests: pytest, Ruff, mypy
 
 ## DB
@@ -19,4 +19,4 @@ PostgreSQL
 
 # External APIs and libraries
 - Google authentication (ID Token)
-- Check the latest support status and versions when adopting
+- When adopting a library, check its current support status and version
